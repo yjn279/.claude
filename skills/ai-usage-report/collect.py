@@ -162,11 +162,152 @@ def collect_claude(root, prev_days, week_days):
     }
 
 
+def codex_tokens(usage, where):
+    try:
+        cached = usage["cached_input_tokens"]
+        written = usage["cache_write_input_tokens"]
+        fresh = usage["input_tokens"] - cached - written
+        tokens = {
+            "input": fresh,
+            "cacheWrite": written,
+            "cacheRead": cached,
+            "output": usage["output_tokens"],
+        }
+    except KeyError as e:
+        raise CollectError(f"{where}: usage に {e} が無い") from e
+    if fresh < 0:
+        raise CollectError(f"{where}: input_tokens がキャッシュ分より小さい")
+    return tokens
+
+
+def codex_window(window, minutes, where):
+    if window["window_minutes"] != minutes:
+        raise CollectError(f"{where}: window_minutes が {minutes} ではない: {window['window_minutes']}")
+    return {
+        "usedPercent": window["used_percent"],
+        "resetsAt": datetime.fromtimestamp(window["resets_at"], TZ).isoformat(timespec="seconds"),
+    }
+
+
+def collect_codex(root, prev_days, week_days):
+    first = prev_days[0]
+    last = week_days[-1]
+    for path in sorted((root / "archived_sessions").glob("rollout-*.jsonl.zst")):
+        if first <= date.fromisoformat(path.name[len("rollout-"):][:10]) <= last:
+            raise CollectError(f"{path}: zstd のアーカイブは読めない（対象期間に掛かる）")
+
+    days = {d.isoformat(): zero() for d in prev_days + week_days}
+    models = {}
+    response_ids = set()
+    week_set = set(week_days)
+    in_range = 0
+    week_responses = 0
+    token_count_events = 0
+    token_count_sum = zero()
+    last_limit = None
+    plan_type = None
+    weekly_by_day = {}
+
+    for path in iter_files(root / "sessions", "**/rollout-*.jsonl", first):
+        turn_models = {}
+        records = []
+        file_events = 0
+        last_total = None
+        for row in iter_jsonl(path):
+            kind = row.get("type")
+            payload = row.get("payload") or {}
+            if kind == "turn_context":
+                turn_models[payload["turn_id"]] = payload["model"]
+            elif kind == "token_usage_record":
+                records.append(row)
+            elif kind == "event_msg" and payload.get("type") == "token_count":
+                limits = payload.get("rate_limits")
+                if limits and limits.get("limit_id") == "codex":
+                    if limits.get("primary") is None or limits.get("secondary") is None:
+                        raise CollectError(f"{path}: codex の rate_limits に窓が無い")
+                    observed = datetime.fromisoformat(row["timestamp"])
+                    if limits.get("plan_type") is not None:
+                        plan_type = limits["plan_type"]
+                    snapshot = {
+                        "observedAt": observed.astimezone(TZ).isoformat(timespec="seconds"),
+                        "primary": codex_window(limits["primary"], 300, path),
+                        "secondary": codex_window(limits["secondary"], 10080, path),
+                    }
+                    if last_limit is None or observed >= last_limit[0]:
+                        last_limit = (observed, snapshot)
+                    day = observed.astimezone(TZ).date()
+                    if day in week_set:
+                        kept = weekly_by_day.get(day)
+                        if kept is None or observed >= kept[0]:
+                            weekly_by_day[day] = (observed, snapshot["secondary"]["usedPercent"])
+                info = payload.get("info")
+                if info is not None:
+                    file_events += 1
+                    total = info["total_token_usage"]
+                    if total != last_total:
+                        last_total = total
+                        if local_date(row["timestamp"]) in week_set:
+                            token_count_events += 1
+                            add(token_count_sum, codex_tokens(info["last_token_usage"], path))
+
+        if file_events and not records:
+            raise CollectError(f"{path}: token_count に info があるが token_usage_record が無い")
+
+        for row in records:
+            payload = row["payload"]
+            response_id = payload["response_id"]
+            if response_id in response_ids:
+                continue
+            response_ids.add(response_id)
+            day = local_date(row["timestamp"])
+            if not first <= day <= last:
+                continue
+            model = turn_models.get(payload["turn_id"])
+            if model is None:
+                raise CollectError(f"{path}: turn_id {payload['turn_id']} のモデルが turn_context に無い")
+            tokens = codex_tokens(payload["usage"], f"{path} (response_id={response_id})")
+            in_range += 1
+            add(days[day.isoformat()], tokens)
+            period = "week" if day in week_set else "prev"
+            week_responses += period == "week"
+            entry = models.setdefault(model, {"week": zero(), "prev": zero()})
+            add(entry[period], tokens)
+
+    limits = {"status": "unavailable", "reason": "対象期間に rate_limits の観測が無い"}
+    if last_limit is not None:
+        _, snapshot = last_limit
+        now = datetime.now(TZ)
+        for window in (snapshot["primary"], snapshot["secondary"]):
+            window["resetPassed"] = now >= datetime.fromisoformat(window["resetsAt"])
+        limits = {
+            "status": "ok",
+            "planType": plan_type,
+            **snapshot,
+            "weeklyUsedPercentByDay": {
+                d.isoformat(): weekly_by_day[d][1] for d in week_days if d in weekly_by_day
+            },
+        }
+
+    return {
+        "daily": days,
+        "models": models,
+        "limits": limits,
+        "counts": {
+            "responseIds": len(response_ids),
+            "responsesInRange": in_range,
+            "responsesWeek": week_responses,
+            "tokenCountEventsWeek": token_count_events,
+            "tokenCountSumWeek": token_count_sum,
+        },
+    }
+
+
 def parse_args(argv):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--date", type=date.fromisoformat, help="実行日 YYYY-MM-DD（既定は Asia/Tokyo の今日）")
     p.add_argument("--out-dir", type=Path, default=HOME / ".claude/usage-data/ai-usage")
     p.add_argument("--claude-dir", type=Path, default=HOME / ".claude/projects")
+    p.add_argument("--codex-dir", type=Path, default=HOME / ".codex")
     return p.parse_args(argv)
 
 
@@ -181,6 +322,7 @@ def main(argv=None):
         "week": {"start": week_days[0].isoformat(), "end": week_days[-1].isoformat()},
         "prevWeek": {"start": prev_days[0].isoformat(), "end": prev_days[-1].isoformat()},
         "claude": collect_claude(args.claude_dir, prev_days, week_days),
+        "codex": collect_codex(args.codex_dir, prev_days, week_days),
     }
     args.out_dir.mkdir(parents=True, exist_ok=True)
     out = args.out_dir / f"{today.isoformat()}.json"
