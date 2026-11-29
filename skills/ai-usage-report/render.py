@@ -59,17 +59,43 @@ h2 small { margin-left: 8px; font-size: 12px; font-weight: 400; color: var(--mut
 .none { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
 .hits { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
 svg { display: block; width: 100%; height: auto; }
+svg.fixed { margin: 0 auto; }
 svg text { fill: var(--text); font-family: inherit; }
 svg .muted { fill: var(--muted); }
 svg .axis { stroke: var(--line); stroke-width: 1; }
 svg .track { fill: var(--track); }
 svg .claude-f { fill: var(--claude); } svg .codex-f { fill: var(--codex); } svg .grok-f { fill: var(--grok); }
 svg .warn-f { fill: var(--warn); }
+svg .bar-claude { fill: var(--claude); } svg .bar-codex { fill: var(--codex); } svg .bar-grok { fill: var(--grok); } svg .bar-other { fill: var(--muted); }
+svg .dim { opacity: .45; }
 svg .tick { stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 2 2; }
 svg .spark { fill: none; stroke: var(--codex); stroke-width: 2; stroke-linejoin: round; }
 svg .dot { fill: var(--codex); }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 8px; font-size: 13px; }
 .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--tool); }
+.hrows { display: grid; gap: 8px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.hrow { display: grid; grid-template-columns: minmax(84px, 150px) 1fr 52px; gap: 8px; align-items: center; }
+.hrow .name { overflow-wrap: anywhere; }
+.hrow .val { text-align: right; }
+.hrow svg { height: 14px; border-radius: 4px; background: var(--track); }
+.hrow svg.stack { height: 18px; border-radius: 6px; }
+.hrow svg.stack rect { stroke: var(--card); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.cmp { display: grid; grid-template-columns: 56px 1fr; gap: 6px 10px; align-items: center; padding-bottom: 10px; }
+.cmp + .cmp { border-top: 1px solid var(--line); padding-top: 10px; }
+.cmp .tool { font-weight: 700; font-size: 13px; color: var(--tool); }
+.cmp .bars { display: grid; gap: 4px; }
+.cmp .line { display: grid; grid-template-columns: 28px 1fr 52px; gap: 8px; align-items: center; font-size: 12px; font-variant-numeric: tabular-nums; }
+.cmp .line .val { text-align: right; }
+.cmp svg { height: 12px; border-radius: 4px; background: var(--track); }
+.delta { grid-column: 2; font-size: 13px; font-weight: 700; }
+.delta.none { font-weight: 400; color: var(--muted); font-size: 12px; margin: 0; }
+.mix { padding-bottom: 8px; }
+.mix .detail { grid-column: 1 / -1; margin: -2px 0 6px; color: var(--muted); font-size: 12px; }
+.legend .sw { --tool: var(--muted); }
+.legend .sw svg { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; border-radius: 3px; }
+svg .s0 { fill: var(--tool); } svg .s1 { fill: var(--tool); opacity: .7; } svg .s2 { fill: var(--tool); opacity: .4; }
+svg .s3 { fill: var(--text); }
+.other { --tool: var(--muted); }
 .panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 12px 8px; }
 """
 
@@ -110,8 +136,10 @@ def jst_label(iso):
     return f"{t.month}/{t.day}（{WEEKDAYS[t.weekday()]}）{t:%H:%M}"
 
 
-def legend():
+def legend(other=False):
     items = "".join(f'<span class="{k}"><i></i>{n}</span>' for k, n in TOOLS)
+    if other:
+        items += '<span class="other"><i></i>その他</span>'
     return f'<div class="legend">{items}</div>'
 
 
@@ -151,16 +179,16 @@ def unavailable(reason):
 
 def sparkline(by_day, days):
     values = [by_day[d.isoformat()] for d in days]
-    xs = [20 + i * 43.33 for i in range(7)]
-    ys = [6 + (100 - v) * 0.28 for v in values]
+    xs = [16 + i * 31.33 for i in range(7)]
+    ys = [16 + (100 - v) * 0.24 for v in values]
     points = " ".join(f"{x:.1f},{y:.1f}" for x, y in zip(xs, ys))
     dots = "".join(f'<circle class="dot" cx="{x:.1f}" cy="{y:.1f}" r="3"/>' for x, y in zip(xs, ys))
     labels = "".join(
-        f'<text class="muted" x="{x:.1f}" y="48" font-size="10" text-anchor="middle">{WEEKDAYS[d.weekday()]}</text>'
+        f'<text class="muted" x="{x:.1f}" y="56" font-size="11" text-anchor="middle">{WEEKDAYS[d.weekday()]}</text>'
         for x, d in zip(xs, days)
     )
     nums = "".join(
-        f'<text x="{x:.1f}" y="{y - 6:.1f}" font-size="10" text-anchor="middle">{v:.0f}</text>'
+        f'<text x="{x:.1f}" y="{y - 6:.1f}" font-size="11" text-anchor="middle">{v:.0f}</text>'
         for x, y, v in zip(xs, ys, values)
     )
     title = "Codex 週枠の日別使用率（最終観測）：" + "、".join(
@@ -169,8 +197,8 @@ def sparkline(by_day, days):
     return f"""
 <div class="gauge">
   <div class="row"><span class="sub">週枠の日別</span></div>
-  <svg viewBox="0 0 300 54" role="img" aria-label="{esc(title)}"><title>{esc(title)}</title>
-    <line class="axis" x1="10" x2="290" y1="34" y2="34"/>
+  <svg class="fixed" viewBox="0 0 220 62" style="max-width:220px" role="img" aria-label="{esc(title)}"><title>{esc(title)}</title>
+    <line class="axis" x1="4" x2="216" y1="42" y2="42"/>
     <polyline class="spark" points="{points}"/>{dots}{nums}{labels}
   </svg>
 </div>"""
@@ -245,7 +273,7 @@ def fig_daily(data, days):
         raise ValueError("対象週の新規トークンが 0 件")
     step = nice_step(top)
     ymax = step * -(-top // step)
-    left, right, y0, y1 = 40, 352, 232, 20
+    left, right, y0, y1 = 44, 356, 232, 20
     scale = (y0 - y1) / ymax
     slot = (right - left) / 7
     bar_w = slot * 0.62
@@ -255,7 +283,7 @@ def fig_daily(data, days):
         v = i * step
         y = y0 - v * scale
         grid += f'<line class="axis" x1="{left}" x2="{right}" y1="{y:.1f}" y2="{y:.1f}"/>'
-        grid += f'<text class="muted" x="{left - 6}" y="{y + 4:.1f}" font-size="11" text-anchor="end">{tokens(v)}</text>'
+        grid += f'<text class="muted" x="{left - 6}" y="{y + 4:.1f}" font-size="12" text-anchor="end">{tokens(v)}</text>'
 
     bars = ""
     for i, (d, parts, total) in enumerate(totals):
@@ -267,27 +295,139 @@ def fig_daily(data, days):
             if h > 0:
                 y -= h
                 bars += f'<rect class="{tool}-f" x="{x:.1f}" y="{y:.1f}" width="{bar_w:.1f}" height="{h:.1f}"/>'
-        bars += f'<text x="{cx:.1f}" y="{y - 5:.1f}" font-size="11" font-weight="700" text-anchor="middle">{tokens(total)}</text>'
-        bars += f'<text class="muted" x="{cx:.1f}" y="{y0 + 15}" font-size="11" text-anchor="middle">{d.month}/{d.day}</text>'
-        bars += f'<text class="muted" x="{cx:.1f}" y="{y0 + 28}" font-size="11" text-anchor="middle">{WEEKDAYS[d.weekday()]}</text>'
+        bars += f'<text x="{cx:.1f}" y="{y - 5:.1f}" font-size="12" font-weight="700" text-anchor="middle">{tokens(total)}</text>'
+        bars += f'<text class="muted" x="{cx:.1f}" y="{y0 + 15}" font-size="12" text-anchor="middle">{d.month}/{d.day}</text>'
+        bars += f'<text class="muted" x="{cx:.1f}" y="{y0 + 28}" font-size="12" text-anchor="middle">{WEEKDAYS[d.weekday()]}</text>'
 
     summary = "、".join(
         f"{d.month}/{d.day} 合計 {tokens(t)}（" + "・".join(f"{n} {tokens(v)}" for (k, n), (_, v) in zip(TOOLS, parts)) + "）"
         for d, parts, t in totals
     )
     title = "日別の新規トークン（ツール別の積み上げ）：" + summary
-    svg = f"""<svg viewBox="0 0 360 266" role="img" aria-label="{esc(title)}"><title>{esc(title)}</title>
+    svg = f"""<svg class="fixed" viewBox="0 0 360 266" style="max-width:360px" role="img" aria-label="{esc(title)}"><title>{esc(title)}</title>
     <desc>新規トークンは、キャッシュ以外の入力、キャッシュ書き込み、出力の合計。</desc>
     {grid}{bars}
   </svg>"""
     return f'<section><h2>日別トークン<small>新規 = 入力 + キャッシュ書込 + 出力</small></h2>{legend()}<div class="panel">{svg}</div></section>'
 
 
+# ---- 図 3〜5 の共通部品 ---------------------------------------------------
+
+def tool_week(data, tool, which):
+    """ツールの対象週（week）または前週（prev）の 4 分類の合計。"""
+    keys = ("input", "cacheWrite", "cacheRead", "output")
+    return {k: sum(m[which][k] for m in data[tool]["models"].values()) for k in keys}
+
+
+def share(part, whole):
+    p = part / whole * 100
+    return f"{p:.0f}%" if p >= 10 else f"{p:.1f}%"
+
+
+def bar_svg(ratio, cls, title, extra=""):
+    """横棒 1 本。文字は持たず、数値は HTML 側に置く（図ごとに文字の大きさが揃う）。"""
+    return (
+        f'<svg viewBox="0 0 100 10" preserveAspectRatio="none" role="img" aria-label="{esc(title)}"{extra}>'
+        f'<title>{esc(title)}</title><rect class="{cls}" width="{max(0.0, min(ratio, 1)) * 100:.2f}" height="10"/></svg>'
+    )
+
+
+# ---- 図 3：モデル別 -------------------------------------------------------
+
+MODEL_LIMIT = 8
+
+
+def fig_models(data):
+    rows = [
+        (tool, name, new_tokens(m["week"]))
+        for tool, _ in TOOLS
+        for name, m in data[tool]["models"].items()
+    ]
+    rows = sorted((r for r in rows if r[2] > 0), key=lambda r: -r[2])
+    shown, rest = rows[:MODEL_LIMIT], rows[MODEL_LIMIT:]
+    other = sum(v for _, _, v in rest)
+    if other:
+        shown.append(("other", f"その他（{len(rest)} 件）", other))
+    top = max(v for _, _, v in shown)
+    body = ""
+    for tool, name, v in shown:
+        title = f"{name} 新規 {tokens(v)}"
+        body += (
+            f'<div class="hrow {tool}"><span class="name">{esc(name)}</span>'
+            f'{bar_svg(v / top, "bar-" + tool, title)}<span class="val">{tokens(v)}</span></div>'
+        )
+    return (
+        f'<section><h2>モデル別<small>新規トークン・上位 {MODEL_LIMIT} 件</small></h2>{legend(bool(other))}'
+        f'<div class="panel"><div class="hrows">{body}</div></div></section>'
+    )
+
+
+# ---- 図 4：前週比 ---------------------------------------------------------
+
+def fig_compare(data):
+    totals = {
+        k: (new_tokens(tool_week(data, k, "week")), new_tokens(tool_week(data, k, "prev")))
+        for k, _ in TOOLS
+    }
+    top = max(max(pair) for pair in totals.values())
+    if top == 0:
+        raise ValueError("今週・前週とも新規トークンが 0 件")
+    body = ""
+    for k, name in TOOLS:
+        now, prev = totals[k]
+        if prev == 0:
+            delta = '<p class="delta none">前週データなし</p>'
+        else:
+            rate = (now - prev) / prev * 100
+            arrow = "▲" if rate > 0 else "▼" if rate < 0 else "▶"
+            delta = f'<div class="delta">{arrow} {rate:+.0f}%</div>'
+        lines = ""
+        for label, v, cls in (("今週", now, f"bar-{k}"), ("前週", prev, f"bar-{k} dim")):
+            lines += (
+                f'<div class="line"><span>{label}</span>'
+                f'{bar_svg(v / top, cls, f"{name} {label} 新規 {tokens(v)}")}<span class="val">{tokens(v)}</span></div>'
+            )
+        body += f'<div class="cmp {k}"><span class="tool">{name}</span><div class="bars">{lines}</div>{delta}</div>'
+    return f'<section><h2>前週比<small>新規トークン</small></h2><div class="panel">{body}</div></section>'
+
+
+# ---- 図 5：トークンの中身（4 分類） ----------------------------------------
+
+MIX = [("input", "入力"), ("cacheWrite", "キャッシュ書込"), ("cacheRead", "キャッシュ読取"), ("output", "出力")]
+
+
+def fig_mix(data):
+    swatches = "".join(
+        f'<span class="sw"><svg viewBox="0 0 10 10" aria-hidden="true"><rect class="s{i}" width="10" height="10"/></svg>{n}</span>'
+        for i, (_, n) in enumerate(MIX)
+    )
+    body = ""
+    for k, name in TOOLS:
+        t = tool_week(data, k, "week")
+        whole = sum(t.values())
+        if whole == 0:
+            body += f'<div class="hrow mix {k}"><span class="name">{name}</span><span class="none">0 件</span></div>'
+            continue
+        x, rects = 0.0, ""
+        for i, (key, label) in enumerate(MIX):
+            w = t[key] / whole * 100
+            rects += f'<rect class="s{i}" x="{x:.2f}" width="{w:.2f}" height="10"/>'
+            x += w
+        title = f"{name} " + "、".join(f"{n} {share(t[key], whole)}" for key, n in MIX)
+        detail = " ・ ".join(f"{n} {share(t[key], whole)}" for key, n in MIX)
+        body += (
+            f'<div class="hrow mix {k}"><span class="name">{name}</span>'
+            f'<svg class="stack" viewBox="0 0 100 10" preserveAspectRatio="none" role="img" aria-label="{esc(title)}"><title>{esc(title)}</title>{rects}</svg>'
+            f'<span class="val">{tokens(whole)}</span><span class="detail">{detail}</span></div>'
+        )
+    return f'<section><h2>トークンの中身<small>対象週の合計に占める割合</small></h2><div class="legend">{swatches}</div><div class="panel"><div class="hrows">{body}</div></div></section>'
+
+
 # ---- ページ ---------------------------------------------------------------
 
 def render(data):
     days = week_days(data)
-    figures = [fig_gauges(data, days), fig_daily(data, days)]
+    figures = [fig_gauges(data, days), fig_daily(data, days), fig_models(data), fig_compare(data), fig_mix(data)]
     w, p = data["week"], data["prevWeek"]
     return f"""<!doctype html>
 <html lang="ja">
