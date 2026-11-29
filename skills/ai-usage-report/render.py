@@ -14,6 +14,7 @@ from pathlib import Path
 
 TOOLS = [("claude", "Claude"), ("codex", "Codex"), ("grok", "Grok")]
 WEEKDAYS = "月火水木金土日"
+HIT_NAMES = {"five_hour": "5 時間枠", "seven_day": "週間枠", "seven_day_opus": "週間枠（Opus）", "seven_day_sonnet": "週間枠（Sonnet）"}
 WARN_PERCENT = 80
 
 CSS = """
@@ -59,7 +60,8 @@ h2 small { margin-left: 8px; font-size: 12px; font-weight: 400; color: var(--mut
 .none { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
 .hits { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
 svg { display: block; width: 100%; height: auto; }
-svg.fixed { margin: 0 auto; }
+.wide { display: none; }
+@media (min-width: 600px) { .wide { display: block; } .narrow { display: none; } }
 svg text { fill: var(--text); font-family: inherit; }
 svg .muted { fill: var(--muted); }
 svg .axis { stroke: var(--line); stroke-width: 1; }
@@ -106,6 +108,8 @@ def esc(value):
 
 def tokens(n):
     """表示用に丸める（JSON の値は元の整数のまま）。"""
+    if n >= 1_000_000_000:
+        return f"{n / 1_000_000_000:.1f}B"
     if n >= 1_000_000:
         return f"{n / 1_000_000:.1f}M"
     if n >= 1_000:
@@ -215,7 +219,7 @@ def claude_card(data):
         body = unavailable(limits["reason"])
     hits = data["claude"]["rateLimitHits"]
     if hits:
-        text = "、".join(f"{esc(k)} ×{v}" for k, v in hits.items())
+        text = "、".join(f"{esc(HIT_NAMES.get(k, k))} ×{v}" for k, v in hits.items())
         body += f'<p class="hits">上限到達（今週）：{text}</p>'
     return card("claude", "Claude", "", body)
 
@@ -276,7 +280,18 @@ def fig_daily(data, days):
         raise ValueError("対象週の新規トークンが 0 件")
     step = nice_step(top)
     ymax = step * -(-top // step)
-    left, right, y0, y1 = 44, 356, 232, 20
+    summary = "、".join(
+        f"{d.month}/{d.day} 合計 {tokens(t)}（" + "・".join(f"{n} {tokens(v)}" for (k, n), (_, v) in zip(TOOLS, parts)) + "）"
+        for d, parts, t in totals
+    )
+    title = "日別の新規トークン（ツール別の積み上げ）：" + summary
+    # 画面幅に合わせて文字の縮尺が変わらないよう、狭い画面用と広い画面用の 2 枚を出し、CSS で切り替える
+    svgs = daily_svg(totals, ymax, step, title, 356, "narrow") + daily_svg(totals, ymax, step, title, 716, "wide")
+    return f'<section><h2>日別トークン<small>新規 = 入力 + キャッシュ書込 + 出力</small></h2>{legend()}<div class="panel">{svgs}</div></section>'
+
+
+def daily_svg(totals, ymax, step, title, right, cls):
+    left, y0, y1 = 44, 232, 20
     scale = (y0 - y1) / ymax
     slot = (right - left) / 7
     bar_w = slot * 0.62
@@ -302,16 +317,10 @@ def fig_daily(data, days):
         bars += f'<text class="muted" x="{cx:.1f}" y="{y0 + 15}" font-size="12" text-anchor="middle">{d.month}/{d.day}</text>'
         bars += f'<text class="muted" x="{cx:.1f}" y="{y0 + 28}" font-size="12" text-anchor="middle">{WEEKDAYS[d.weekday()]}</text>'
 
-    summary = "、".join(
-        f"{d.month}/{d.day} 合計 {tokens(t)}（" + "・".join(f"{n} {tokens(v)}" for (k, n), (_, v) in zip(TOOLS, parts)) + "）"
-        for d, parts, t in totals
-    )
-    title = "日別の新規トークン（ツール別の積み上げ）：" + summary
-    svg = f"""<svg class="fixed" viewBox="0 0 360 266" style="max-width:360px" role="img" aria-label="{esc(title)}"><title>{esc(title)}</title>
+    return f"""<svg class="{cls}" viewBox="0 0 {right + 4} 266" role="img" aria-label="{esc(title)}"><title>{esc(title)}</title>
     <desc>新規トークンは、キャッシュ以外の入力、キャッシュ書き込み、出力の合計。</desc>
     {grid}{bars}
   </svg>"""
-    return f'<section><h2>日別トークン<small>新規 = 入力 + キャッシュ書込 + 出力</small></h2>{legend()}<div class="panel">{svg}</div></section>'
 
 
 # ---- 図 3〜5 の共通部品 ---------------------------------------------------

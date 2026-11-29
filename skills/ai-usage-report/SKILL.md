@@ -7,7 +7,7 @@ description: Claude・Codex・Grok の直近 7 日間の利用ログと利用枠
 
 Claude・Codex・Grok の使用量を、今日を含む 7 暦日（日付の区切りは Asia/Tokyo）で集計し、HTML と JSON を書く。スクリプトは `~/.claude/skills/ai-usage-report/` にあり、標準ライブラリだけで動く。
 
-出力（`<今日>` は Asia/Tokyo の `YYYY-MM-DD`）：
+出力（`<今日>` は `TZ=Asia/Tokyo date +%F` で求める `YYYY-MM-DD`）：
 
 - `~/.claude/usage-data/ai-usage/<今日>.html`（レポート）
 - `~/.claude/usage-data/ai-usage/<今日>.json`（集計値）
