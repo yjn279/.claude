@@ -1,0 +1,72 @@
+{
+  "title": "デスクライトの比較",
+  "conditions": ["予算は1万円台まで", "幅40cm以内の机に置ける", "電球色と昼白色を切り替えられる"],
+  "checked": "2026-11-29",
+  "notes": ["店舗の在庫は確認していない"],
+  "picks": [
+    {"id": "N01", "reason": "明るさと価格のバランスが良く、色の切り替えもできる"},
+    {"id": "N03", "reason": "小さな机でも置きやすく、持ち運べる"}
+  ],
+  "groups": [
+    {
+      "name": "据え置きタイプ",
+      "items": [
+        {
+          "id": "N01",
+          "name": "サンプル デスクライト A",
+          "shop": "サンプル電器",
+          "price": "13,990円（税込）",
+          "shipping": "送料無料",
+          "specs": [["幅", "35cm"], ["明るさ", "1,200lm"], ["色", "ホワイト・ブラック"]],
+          "tags": [
+            {"text": "色温度を3段階に切り替えられる", "kind": "good"},
+            {"text": "アームが長く、机の奥まで届く", "kind": "good"},
+            {"text": "電源アダプターが大きめ", "kind": "warn"}
+          ],
+          "variants": {
+            "columns": ["色", "価格", "商品ページ"],
+            "rows": [
+              ["ホワイト", "13,990円（税込）", {"label": "ホワイトを見る", "url": "https://example.com/a/white"}],
+              ["ブラック", "14,490円（税込）", {"label": "ブラックを見る", "url": "https://example.com/a/black"}]
+            ]
+          },
+          "links": [
+            {"label": "サンプル電器の商品ページ", "url": "https://example.com/shop/a"},
+            {"label": "メーカーの商品ページ", "url": "https://example.com/maker/a"}
+          ],
+          "images": ["images/n01-1.png", "images/n01-2.png", "images/n01-3.png"]
+        },
+        {
+          "id": "N02",
+          "name": "サンプル デスクライト B",
+          "shop": "サンプル家具",
+          "price": "9,800円（税込）",
+          "shipping": "送料550円",
+          "specs": [["幅", "42cm"], ["明るさ", "800lm"]],
+          "tags": [
+            {"text": "価格が安い", "kind": "good"},
+            {"text": "幅が40cmを超える", "kind": "warn"}
+          ],
+          "links": [{"label": "サンプル家具の商品ページ", "url": "https://example.com/shop/b"}],
+          "images": ["images/n02-1.jpg"]
+        }
+      ]
+    },
+    {
+      "name": "クリップタイプ",
+      "items": [
+        {
+          "id": "N03",
+          "name": "サンプル クリップライト C",
+          "shop": "サンプル雑貨",
+          "price": "6,480円（税込）",
+          "shipping": "ページで確認",
+          "specs": [["幅", "12cm"], ["明るさ", "500lm"]],
+          "tags": [{"text": "机の端に取り付けられる", "kind": "good"}],
+          "links": [{"label": "サンプル雑貨の商品ページ", "url": "https://example.com/shop/c"}],
+          "images": ["images/n03-1.png", "images/n03-2.png"]
+        }
+      ]
+    }
+  ]
+}
