@@ -39,7 +39,7 @@ def image_size(data, kind):
                 if marker in (0x01, 0xD8) or 0xD0 <= marker <= 0xD7:
                     pos += 2
                     continue
-                if marker != 0xC4 and marker != 0xC8 and marker != 0xCC and 0xC0 <= marker <= 0xCF:
+                if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
                     h, w = struct.unpack('>HH', data[pos + 5:pos + 9])
                     return w, h
                 pos += 2 + struct.unpack('>H', data[pos + 2:pos + 4])[0]
