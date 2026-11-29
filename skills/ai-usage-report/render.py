@@ -178,21 +178,24 @@ def unavailable(reason):
 
 
 def sparkline(by_day, days):
-    values = [by_day[d.isoformat()] for d in days]
+    """観測のあった日だけを結ぶ。観測の無い日は点を打たず、曜日だけ並べる。"""
     xs = [16 + i * 31.33 for i in range(7)]
-    ys = [16 + (100 - v) * 0.24 for v in values]
-    points = " ".join(f"{x:.1f},{y:.1f}" for x, y in zip(xs, ys))
-    dots = "".join(f'<circle class="dot" cx="{x:.1f}" cy="{y:.1f}" r="3"/>' for x, y in zip(xs, ys))
+    seen = [(x, d, by_day[d.isoformat()]) for x, d in zip(xs, days) if d.isoformat() in by_day]
+    if not seen:
+        raise ValueError("Codex 週枠の日別使用率の観測が 0 日")
+    ys = [16 + (100 - v) * 0.24 for _, _, v in seen]
+    points = " ".join(f"{x:.1f},{y:.1f}" for (x, _, _), y in zip(seen, ys))
+    dots = "".join(f'<circle class="dot" cx="{x:.1f}" cy="{y:.1f}" r="3"/>' for (x, _, _), y in zip(seen, ys))
     labels = "".join(
         f'<text class="muted" x="{x:.1f}" y="56" font-size="11" text-anchor="middle">{WEEKDAYS[d.weekday()]}</text>'
         for x, d in zip(xs, days)
     )
     nums = "".join(
         f'<text x="{x:.1f}" y="{y - 6:.1f}" font-size="11" text-anchor="middle">{v:.0f}</text>'
-        for x, y, v in zip(xs, ys, values)
+        for (x, _, v), y in zip(seen, ys)
     )
     title = "Codex 週枠の日別使用率（最終観測）：" + "、".join(
-        f"{d.month}/{d.day} {v:.0f}%" for d, v in zip(days, values)
+        f"{d.month}/{d.day} {v:.0f}%" for _, d, v in seen
     )
     return f"""
 <div class="gauge">
