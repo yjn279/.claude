@@ -158,8 +158,8 @@ def render_card(item, conditions, base):
     labels = ''.join(f'<li>{e(c)}</li>' for c in conditions if c in item['labels'])
     return (f'<article class="card"><a href="{e(item["url"])}" target="_blank" rel="noopener">'
             f'<div class="media"><div class="gallery" tabindex="-1">{imgs}</div>{dots}{badge}</div>'
-            f'<div class="body"><h3 class="name">{e(item["name"])}</h3>'
-            f'<p class="price">{item["price"]:,}円</p><p class="shop">{e(item["shop"])}</p>'
+            f'<div class="body"><p class="shop">{e(item["shop"])}</p><h3 class="name">{e(item["name"])}</h3>'
+            f'<p class="price">{item["price"]:,}<small>円</small></p>'
             f'<ul class="labels">{labels}</ul></div></a>{buttons}</article>')
 
 
@@ -173,9 +173,9 @@ def render_page(data, base):
             for s in ['すべて'] + shops) + '</div>'
     return (f'<h1>{e(data["title"])}</h1><ul class="conditions">'
             + ''.join(f'<li><button type="button" aria-pressed="false">{e(c)}</button></li>' for c in conditions)
-            + f'</ul>{tabs}<div class="bar"><p class="count" aria-live="polite">{len(items)}件</p><div class="sort">'
+            + f'</ul><div class="bar">{tabs}<div class="tools"><p class="count" aria-live="polite">{len(items)}件</p><div class="sort">'
             '<button type="button" aria-pressed="true">おすすめ順</button>'
-            '<button type="button" aria-pressed="false">安い順</button></div></div>'
+            '<button type="button" aria-pressed="false">安い順</button></div></div></div>'
             '<div class="empty" hidden><p>条件に合う商品がありません。</p><button type="button">選択を解く</button></div>'
             '<div class="cards">' + ''.join(render_card(it, conditions, base) for it in items) + '</div>')
 
