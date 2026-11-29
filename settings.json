@@ -4,16 +4,6 @@
     "defaultMode": "auto"
   },
   "hooks": {
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$HOME/.claude/scripts/delegate-simple/remind.mjs\""
-          }
-        ]
-      }
-    ],
     "StopFailure": [
       {
         "matcher": "rate_limit",
