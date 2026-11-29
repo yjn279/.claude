@@ -151,24 +151,33 @@ def render_card(item, conditions, base):
         w, h = image_size(raw, kind)
         imgs += (f'<img src="data:{kind};base64,{base64.b64encode(raw).decode("ascii")}" width="{w}" height="{h}"'
                  f' alt="{e(item["name"])}（{i}/{n}）">')
-    controls = ''
-    if n >= 2:
-        controls = ('<button type="button" class="nav prev" aria-label="前の画像">‹</button>'
-                    '<button type="button" class="nav next" aria-label="次の画像">›</button>'
-                    '<span class="dots">' + '<span class="dot"></span>' * n + '</span>')
-    badge = '<span class="pick-mark">おすすめ</span>' if item.get('recommended') else ''
-    labels = ''.join(f'<li class="label">{e(c)}</li>' for c in conditions if c in item['labels'])
-    return (f'<article class="card"><div class="media"><div class="gallery">{imgs}</div>{controls}{badge}</div>'
-            f'<div class="card-body"><h3><a href="{e(item["url"])}" target="_blank" rel="noopener">{e(item["name"])}</a></h3>'
+    dots = '<span class="dots">' + '<span class="dot"></span>' * n + '</span>' if n >= 2 else ''
+    buttons = ('<button type="button" class="nav prev" aria-label="前の画像">‹</button>'
+               '<button type="button" class="nav next" aria-label="次の画像">›</button>') if n >= 2 else ''
+    badge = '<span class="badge">おすすめ</span>' if item.get('recommended') else ''
+    labels = ''.join(f'<li>{e(c)}</li>' for c in conditions if c in item['labels'])
+    return (f'<article class="card"><a href="{e(item["url"])}" target="_blank" rel="noopener">'
+            f'<div class="media"><div class="gallery" tabindex="-1">{imgs}</div>{dots}{badge}</div>'
+            f'<div class="body"><h3 class="name">{e(item["name"])}</h3>'
             f'<p class="price">{item["price"]:,}円</p><p class="shop">{e(item["shop"])}</p>'
-            f'<ul class="labels">{labels}</ul></div></article>')
+            f'<ul class="labels">{labels}</ul></div></a>{buttons}</article>')
 
 
 def render_page(data, base):
-    conditions = data['conditions']
+    conditions, items = data['conditions'], data['items']
+    shops = list(dict.fromkeys(it['shop'] for it in items))
+    tabs = ''
+    if len(shops) >= 2:
+        tabs = '<div class="tabs">' + ''.join(
+            f'<button type="button" aria-pressed="false"><span class="t">{e(s)}</span> <span class="n"></span></button>'
+            for s in ['すべて'] + shops) + '</div>'
     return (f'<h1>{e(data["title"])}</h1><ul class="conditions">'
             + ''.join(f'<li><button type="button" aria-pressed="false">{e(c)}</button></li>' for c in conditions)
-            + '</ul><div class="cards">' + ''.join(render_card(it, conditions, base) for it in data['items']) + '</div>')
+            + f'</ul>{tabs}<div class="bar"><p class="count" aria-live="polite">{len(items)}件</p><div class="sort">'
+            '<button type="button" aria-pressed="true">おすすめ順</button>'
+            '<button type="button" aria-pressed="false">安い順</button></div></div>'
+            '<div class="empty" hidden><p>条件に合う商品がありません。</p><button type="button">選択を解く</button></div>'
+            '<div class="cards">' + ''.join(render_card(it, conditions, base) for it in items) + '</div>')
 
 
 def main():
