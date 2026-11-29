@@ -13,6 +13,13 @@
   --good: hsl(150, 80%, 26%);   /* 条件に合う点のタグ */
   --warn: hsl(32, 95%, 33%);    /* 注意点のタグ */
   --pick: hsl(330, 75%, 42%);   /* おすすめ印 */
+  /* グループの色（順番に割り当て、7つ目以降は1色目から繰り返す）と、同じ色相の淡い色 */
+  --group-1: hsl(220, 85%, 45%); --group-1-soft: hsl(220, 85%, 94%);
+  --group-2: hsl(340, 80%, 45%); --group-2-soft: hsl(340, 85%, 94%);
+  --group-3: hsl(165, 90%, 26%); --group-3-soft: hsl(165, 85%, 92%);
+  --group-4: hsl(25, 95%, 38%);  --group-4-soft: hsl(25, 90%, 92%);
+  --group-5: hsl(270, 70%, 50%); --group-5-soft: hsl(270, 85%, 94%);
+  --group-6: hsl(95, 75%, 28%);  --group-6-soft: hsl(95, 70%, 90%);
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: #fff; color: #1f2328; font-family: "Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif; font-size: 16px; line-height: 1.7; }
@@ -24,18 +31,27 @@ h2 { font-size: 20px; line-height: 1.4; font-weight: 700; }
 h3 { font-size: 17px; line-height: 1.4; font-weight: 700; }
 a { color: var(--shop); }
 .conditions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-.conditions li { background: #f1f3f5; border-radius: 999px; padding: 2px 12px; font-size: 14px; }
+.conditions li { background: var(--c-soft); border-radius: 999px; padding: 2px 12px; font-size: 14px; }
 .checked, .notes { margin-top: 8px; font-size: 14px; color: #57606a; }
 .picks { margin-top: 32px; border: 1px solid #e3e6ea; border-radius: 12px; padding: 16px; }
 .picks ul { display: grid; gap: 12px; margin-top: 12px; }
-.picks li { display: grid; gap: 2px; padding-left: 12px; border-left: 4px solid var(--pick); }
+.picks li { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: baseline; }
+.pick-no { grid-row: span 2; background: var(--pick); color: #fff; border-radius: 8px; padding: 0 8px; font-size: 13px; font-weight: 700; }
 .picks a { font-weight: 700; }
-.picks span { font-size: 14px; }
+.reason { font-size: 14px; }
 .group-nav { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 24px; font-weight: 500; }
 .group { margin-top: 32px; }
+/* .group は main の直下で唯一の div。順番ごとに --c と --c-soft を決める */
+.group:nth-of-type(6n+1), .group-nav a:nth-child(6n+1), .conditions li:nth-child(6n+1) { --c: var(--group-1); --c-soft: var(--group-1-soft); }
+.group:nth-of-type(6n+2), .group-nav a:nth-child(6n+2), .conditions li:nth-child(6n+2) { --c: var(--group-2); --c-soft: var(--group-2-soft); }
+.group:nth-of-type(6n+3), .group-nav a:nth-child(6n+3), .conditions li:nth-child(6n+3) { --c: var(--group-3); --c-soft: var(--group-3-soft); }
+.group:nth-of-type(6n+4), .group-nav a:nth-child(6n+4), .conditions li:nth-child(6n+4) { --c: var(--group-4); --c-soft: var(--group-4-soft); }
+.group:nth-of-type(6n+5), .group-nav a:nth-child(6n+5), .conditions li:nth-child(6n+5) { --c: var(--group-5); --c-soft: var(--group-5-soft); }
+.group:nth-of-type(6n), .group-nav a:nth-child(6n), .conditions li:nth-child(6n) { --c: var(--group-6); --c-soft: var(--group-6-soft); }
+.group-nav a, .group h2 { color: var(--c); }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 20px; margin-top: 16px; }
 .card { min-width: 0; background: #fff; border: 1px solid #e3e6ea; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(31, 35, 40, 0.08); }
-.media { position: relative; background: #f1f3f5; }
+.media { position: relative; background: var(--c-soft); }
 .gallery { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .gallery::-webkit-scrollbar { display: none; }
 .gallery img { display: block; flex: 0 0 100%; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; scroll-snap-align: start; }
@@ -43,7 +59,7 @@ button { background: #fff; color: #1f2328; border: 1px solid #d0d7de; cursor: po
 .nav { position: absolute; top: 50%; width: 36px; height: 36px; margin-top: -18px; padding: 0; border-radius: 50%; font-size: 20px; line-height: 1; box-shadow: 0 1px 3px rgba(31, 35, 40, 0.2); }
 .nav.prev { left: 8px; }
 .nav.next { right: 8px; }
-.count { position: absolute; right: 8px; bottom: 8px; background: #1f2328; color: #fff; border-radius: 999px; padding: 0 10px; font-size: 13px; line-height: 22px; }
+.count { position: absolute; right: 8px; bottom: 8px; background: var(--shop); color: #fff; border-radius: 999px; padding: 0 10px; font-size: 13px; line-height: 22px; }
 @media (hover: none) { .nav { display: none; } }
 .card-body { display: grid; gap: 8px; padding: 16px; }
 .card-body > * { min-width: 0; }

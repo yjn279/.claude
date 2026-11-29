@@ -243,14 +243,15 @@ def render_page(data, base):
     if data.get('notes'):
         out.append('<ul class="notes">' + ''.join(f'<li>{e(n)}</li>' for n in data['notes']) + '</ul>')
     out.append('<section class="picks"><h2>おすすめ</h2><ul>' + ''.join(
-        f'<li><a href="#item-{e(p["id"])}">{e(items[p["id"]]["name"])}</a><span>{e(p["reason"])}</span></li>'
+        f'<li><span class="pick-no">{e(p["id"])}</span><a href="#item-{e(p["id"])}">{e(items[p["id"]]["name"])}</a>'
+        f'<span class="reason">{e(p["reason"])}</span></li>'
         for p in data['picks']) + '</ul></section>')
     if len(data['groups']) >= 2:
         out.append('<nav class="group-nav">' + ''.join(
             f'<a href="#group-{g}">{e(group["name"])}</a>' for g, group in enumerate(data['groups'], 1)) + '</nav>')
     for g, group in enumerate(data['groups'], 1):
-        out.append(f'<section class="group"><h2 id="group-{g}">{e(group["name"])}</h2><div class="cards">'
-                   + ''.join(render_card(it, base, it['id'] in picked) for it in group['items']) + '</div></section>')
+        out.append(f'<div class="group"><h2 id="group-{g}">{e(group["name"])}</h2><div class="cards">'
+                   + ''.join(render_card(it, base, it['id'] in picked) for it in group['items']) + '</div></div>')
     return ''.join(out)
 
 
