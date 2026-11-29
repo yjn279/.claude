@@ -33,8 +33,8 @@ def local_date(timestamp):
 
 
 def periods(today):
-    week = [today - timedelta(days=i) for i in range(6, -1, -1)]
-    prev = [today - timedelta(days=i) for i in range(13, 6, -1)]
+    week = [today - timedelta(days=i) for i in range(7, 0, -1)]
+    prev = [today - timedelta(days=i) for i in range(14, 7, -1)]
     return prev, week
 
 

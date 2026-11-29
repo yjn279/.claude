@@ -1,11 +1,11 @@
 ---
 name: ai-usage-report
-description: Claude・Codex・Grok の直近 7 日間の利用ログと利用枠を集計し、1 枚の HTML レポート（ゲージ、日別トークン、モデル別、前週比、トークンの中身）を ~/.claude/usage-data/ai-usage/ に書く。定期実行でも手動でも使う。AI ツールの使用量、利用枠の残り、トークン消費を確認したいときに使う。
+description: Claude・Codex・Grok の実行日の前日までの 7 暦日の利用ログと利用枠を集計し、1 枚の HTML レポート（ゲージ、日別トークン、モデル別、前週比、トークンの中身）を ~/.claude/usage-data/ai-usage/ に書く。定期実行でも手動でも使う。AI ツールの使用量、利用枠の残り、トークン消費を確認したいときに使う。
 ---
 
 # AI Usage Report
 
-Claude・Codex・Grok の使用量を、今日を含む 7 暦日（日付の区切りは Asia/Tokyo）で集計し、HTML と JSON を書く。スクリプトは `~/.claude/skills/ai-usage-report/` にあり、標準ライブラリだけで動く。
+Claude・Codex・Grok の使用量を、実行日の前日までの 7 暦日（日付の区切りは Asia/Tokyo）で集計し、HTML と JSON を書く。スクリプトは `~/.claude/skills/ai-usage-report/` にあり、標準ライブラリだけで動く。
 
 出力（`<今日>` は `TZ=Asia/Tokyo date +%F` で求める `YYYY-MM-DD`）：
 
