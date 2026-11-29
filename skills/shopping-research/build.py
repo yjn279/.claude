@@ -171,12 +171,12 @@ def render_page(data, base):
         tabs = '<div class="tabs">' + ''.join(
             f'<button type="button" aria-pressed="false"><span class="t">{e(s)}</span> <span class="n"></span></button>'
             for s in ['すべて'] + shops) + '</div>'
-    return (f'<h1>{e(data["title"])}</h1><ul class="conditions">'
+    return (f'<h1><span>{e(data["title"])}</span></h1><ul class="conditions">'
             + ''.join(f'<li><button type="button" aria-pressed="false">{e(c)}</button></li>' for c in conditions)
             + f'</ul><div class="bar">{tabs}<div class="tools"><p class="count" aria-live="polite">{len(items)}件</p><div class="sort">'
             '<button type="button" aria-pressed="true">おすすめ順</button>'
             '<button type="button" aria-pressed="false">安い順</button></div></div></div>'
-            '<div class="empty" hidden><p>条件に合う商品がありません。</p><button type="button">選択を解く</button></div>'
+            '<div class="empty" hidden><p>条件に合う商品がありません。</p><button type="button">絞り込みを解除</button></div>'
             '<div class="cards">' + ''.join(render_card(it, conditions, base) for it in items) + '</div>')
 
 
