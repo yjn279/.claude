@@ -3,7 +3,7 @@ name: ai-usage-report
 description: Claude・Codex・Grok の直近 7 日間の利用ログと利用枠を集計し、1 枚の HTML レポート（ゲージ、日別トークン、モデル別、前週比、トークンの中身）を ~/.claude/usage-data/ai-usage/ に書く。定期実行でも手動でも使う。AI ツールの使用量、利用枠の残り、トークン消費を確認したいときに使う。
 ---
 
-# AI 利用レポート
+# AI Usage Report
 
 Claude・Codex・Grok の使用量を、今日を含む 7 暦日（日付の区切りは Asia/Tokyo）で集計し、HTML と JSON を書く。スクリプトは `~/.claude/skills/ai-usage-report/` にあり、標準ライブラリだけで動く。
 
@@ -12,7 +12,7 @@ Claude・Codex・Grok の使用量を、今日を含む 7 暦日（日付の区�
 - `~/.claude/usage-data/ai-usage/<今日>.html`（レポート）
 - `~/.claude/usage-data/ai-usage/<今日>.json`（集計値）
 
-## 手順
+## Procedure
 
 定期実行（人がいない）では、途中で質問せず最後まで進める。手動実行も同じ手順で、①だけは `get_usage` が呼べる場合に行う。
 
@@ -43,7 +43,7 @@ Claude・Codex・Grok の使用量を、今日を含む 7 暦日（日付の区�
    - 取得できなかった利用枠と、その理由（Grok は取得できない。理由は JSON の `grok.limits` にある）
    - 集計の注意（Claude の重複記録を排除して数えたことなど、あれば 1 行。無ければ書かない）
 
-## 決まり
+## Rules
 
 - どのコマンドもエラー終了したら、エラー全文をそのまま報告して止める。値を補ったり、やり直しで取り繕ったりしない。
 - Grok のバックグラウンドサービスを起動しない。`~/.grok`・`~/.codex` のファイルを書き換えない。
