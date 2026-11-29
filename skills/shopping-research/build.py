@@ -208,8 +208,13 @@ def render_card(item, base, picked):
         path = base / p
         data = base64.b64encode(path.read_bytes()).decode('ascii')
         imgs += f'<img src="data:{MIME[path.suffix.lower()]};base64,{data}" alt="{e(item["name"])}（{i}/{n}）">'
+    controls = ''
+    if n >= 2:
+        controls = ('<button type="button" class="nav prev" aria-label="前の画像">‹</button>'
+                    '<button type="button" class="nav next" aria-label="次の画像">›</button>'
+                    f'<span class="count">1 / {n}</span>')
     out = [f'<article class="card" id="item-{e(item["id"])}">',
-           f'<div class="gallery">{imgs}</div>', '<div class="card-body">',
+           f'<div class="media"><div class="gallery">{imgs}</div>{controls}</div>', '<div class="card-body">',
            f'<p class="item-id">{e(item["id"])}' + ('<span class="pick-mark">おすすめ</span>' if picked else '') + '</p>',
            f'<h3>{e(item["name"])}</h3>', f'<p class="shop">{e(item["shop"])}</p>',
            f'<p class="price">{e(item["price"])}</p>', f'<p class="shipping">{e(item["shipping"])}</p>']
@@ -222,7 +227,7 @@ def render_card(item, base, picked):
         head = ''.join(f'<th>{e(c)}</th>' for c in v['columns'])
         body = ''.join('<tr>' + ''.join(f'<td>{e(c) if isinstance(c, str) else anchor(c)}</td>' for c in row) + '</tr>'
                        for row in v['rows'])
-        out.append(f'<table class="variants"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>')
+        out.append(f'<div class="table-wrap"><table class="variants"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>')
     if item.get('links'):
         out.append('<ul class="links">' + ''.join(f'<li>{anchor(l)}</li>' for l in item['links']) + '</ul>')
     out.append('</div></article>')
