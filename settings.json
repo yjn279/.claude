@@ -31,6 +31,17 @@
           }
         ]
       }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/scripts/delegate-work/check.mjs\"",
+            "timeout": 30
+          }
+        ]
+      }
     ]
   },
   "enabledPlugins": {
