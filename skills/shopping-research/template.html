@@ -40,7 +40,8 @@ h1 span { background: linear-gradient(transparent 55%, var(--sticker) 55%, var(-
 .conditions button[aria-pressed="true"] { background: var(--on); color: var(--ink); }
 .conditions button[aria-pressed="true"]::before, .labels li.on::before { content: ""; flex: none; width: 5px; height: 10px; margin: 0 3.5px; background: none; border: solid currentColor; border-width: 0 2.5px 2.5px 0; transform: translateY(-1px) rotate(45deg); }
 .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin: 40px 0 24px; }
-.tabs { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.tabs { --fl: 0px; --fr: 0px; display: flex; gap: 8px; min-width: 0; max-width: 100%; padding: 6px; margin: -6px; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent); mask-image: linear-gradient(to right, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent); }
+.tabs::-webkit-scrollbar { display: none; }
 .tabs button { flex: none; display: inline-flex; align-items: center; gap: 8px; background: transparent; color: var(--ink); border-radius: 999px; padding: 6px 8px 6px 16px; font-size: 15px; font-weight: 900; white-space: nowrap; }
 .tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
 .tabs button[aria-pressed="true"] .n { background: var(--sticker); color: var(--ink); }
@@ -202,6 +203,26 @@ __PAGE__
   tabs.forEach(function (tab, i) { tab.addEventListener('click', function () { shop = shops[i]; update(); }); });
   sortButtons.forEach(function (button, i) { button.addEventListener('click', function () { bySort = i ? 'price' : 'recommended'; update(); }); });
   empty.querySelector('button').addEventListener('click', function () { selected = []; update(); });
+
+  var tabRow = document.querySelector('.tabs');
+  function fadeTabs() {
+    var max = tabRow.scrollWidth - tabRow.clientWidth;
+    tabRow.style.setProperty('--fl', tabRow.scrollLeft > 1 ? '24px' : '0px');
+    tabRow.style.setProperty('--fr', tabRow.scrollLeft < max - 1 ? '24px' : '0px');
+  }
+  if (tabRow) {
+    tabRow.addEventListener('scroll', fadeTabs, { passive: true });
+    var tabObserver = new ResizeObserver(fadeTabs);
+    tabObserver.observe(tabRow);
+    tabs.forEach(function (tab) {
+      tabObserver.observe(tab);
+      tab.addEventListener('focus', function () {
+        var row = tabRow.getBoundingClientRect(), box = tab.getBoundingClientRect(), edge = 40;
+        tabRow.scrollLeft += Math.min(0, box.left - row.left - edge) + Math.max(0, box.right - row.right + edge);
+      });
+    });
+    fadeTabs();
+  }
 
   var reduced = matchMedia('(prefers-reduced-motion: reduce)');
   var observer = new ResizeObserver(schedule);
