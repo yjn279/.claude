@@ -35,14 +35,14 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-o
 h1 { font-size: clamp(28px, 6vw, 44px); line-height: 1.3; font-weight: 900; letter-spacing: -0.01em; }
 h1 span { background: linear-gradient(transparent 55%, var(--sticker) 55%, var(--sticker) 92%, transparent 92%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .conditions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
-.conditions button { display: inline-flex; align-items: center; gap: 6px; height: 40px; background: var(--soft); color: var(--c); border-radius: 999px; padding: 0 18px 0 14px; font-size: 15px; font-weight: 700; transition: background-color 0.15s, color 0.15s; }
+.conditions button { display: inline-flex; align-items: center; gap: 6px; height: 40px; background: var(--soft); color: var(--c); border-radius: 999px; padding: 0 18px 0 14px; font-size: 15px; font-weight: 700; }
 .conditions button::before { content: ""; flex: none; width: 12px; height: 12px; background: linear-gradient(currentColor, currentColor) center / 12px 2.5px no-repeat, linear-gradient(currentColor, currentColor) center / 2.5px 12px no-repeat; }
 .conditions button[aria-pressed="true"] { background: var(--on); color: var(--ink); }
 .conditions button[aria-pressed="true"]::before, .labels li.on::before { content: ""; flex: none; width: 5px; height: 10px; margin: 0 3.5px; background: none; border: solid currentColor; border-width: 0 2.5px 2.5px 0; transform: translateY(-1px) rotate(45deg); }
 .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; margin: 40px 0 24px; }
 .tabs { display: flex; gap: 8px; min-width: 0; padding: 6px; margin: -6px; overflow-x: auto; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
-.tabs button { flex: none; display: inline-flex; align-items: center; gap: 8px; background: transparent; color: var(--ink); border-radius: 999px; padding: 6px 8px 6px 16px; font-size: 15px; font-weight: 900; white-space: nowrap; transition: background-color 0.15s, color 0.15s; }
+.tabs button { flex: none; display: inline-flex; align-items: center; gap: 8px; background: transparent; color: var(--ink); border-radius: 999px; padding: 6px 8px 6px 16px; font-size: 15px; font-weight: 900; white-space: nowrap; }
 .tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
 .tabs button[aria-pressed="true"] .n { background: var(--sticker); color: var(--ink); }
 .tabs .n { background: var(--line); color: var(--muted); border-radius: 999px; padding: 0 9px; min-width: 28px; text-align: center; font-size: 13px; font-weight: 900; line-height: 22px; }
@@ -86,8 +86,7 @@ h1 span { background: linear-gradient(transparent 55%, var(--sticker) 55%, var(-
 .price small { font-size: 13px; font-weight: 700; margin-left: 1px; }
 .labels { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
 .labels li { background: var(--soft); color: var(--c); border-radius: 999px; padding: 0 8px; font-size: 12px; font-weight: 700; line-height: 22px; }
-.labels li.on { background: var(--on); color: var(--ink); }
-.labels li.on { display: flex; align-items: center; gap: 2px; }
+.labels li.on { display: flex; align-items: center; gap: 2px; background: var(--on); color: var(--ink); }
 [data-hue="0"] { --c: var(--h0); --soft: var(--s0); --on: var(--b0); }
 [data-hue="1"] { --c: var(--h1); --soft: var(--s1); --on: var(--b1); }
 [data-hue="2"] { --c: var(--h2); --soft: var(--s2); --on: var(--b2); }
@@ -149,7 +148,6 @@ __PAGE__
   var selected = [];
   var shop = null;
   var bySort = 'recommended';
-  var current = cards;
 
   // 表示中の画像の番号に合わせて、点・前後ボタンの位置・枠の高さを更新する
   function showImage(card) {
@@ -162,13 +160,11 @@ __PAGE__
     if (card.dots) [].forEach.call(card.dots.children, function (dot, k) { dot.classList.toggle('on', k === i); });
   }
 
-  function layout() { cards.forEach(showImage); }
-
   var queued = false;
   function schedule() {
     if (queued) return;
     queued = true;
-    requestAnimationFrame(function () { queued = false; layout(); });
+    requestAnimationFrame(function () { queued = false; cards.forEach(showImage); });
   }
 
   function update() {
@@ -180,7 +176,7 @@ __PAGE__
       tab.setAttribute('aria-pressed', String(shops[i] === shop));
     });
     var visible = matched.filter(function (c) { return !shop || c.shop === shop; });
-    current = visible.slice().sort(function (a, b) {
+    var current = visible.slice().sort(function (a, b) {
       return (bySort === 'price' ? a.price - b.price : 0) || a.index - b.index;
     });
     cards.forEach(function (card) { card.el.hidden = visible.indexOf(card) < 0; });
