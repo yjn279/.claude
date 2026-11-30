@@ -1,6 +1,6 @@
 # personal `~/.claude/` config
 
-このリポジトリは、そのまま `~/.claude/` の中身として動かす個人設定である。バージョン管理するのは設定・Skill・フックの実行ファイルだけで、Claude Code が実行時に作るデータは `.gitignore` で除外する。
+このリポジトリは、そのまま `~/.claude/` の中身として動かす個人設定である。バージョン管理するのは設定・Skill・フックの実行ファイル・スケジュールタスクの指示文だけで、Claude Code が実行時に作るデータは `.gitignore` で除外する。
 
 ## Structure
 
@@ -10,6 +10,7 @@
 .
 ├── .github/
 │   └── dependabot.yml          # サブモジュールの更新 Pull Request を毎週立てる
+├── scheduled-tasks/            # Claude のアプリのスケジュールタスクの指示文。タスクごとに `<name>/SKILL.md` を置く
 ├── skills/                     # Skill 群と、このリポジトリで作るプラグイン
 ├── scripts/
 │   ├── auto-resume/            # 使用量の上限で止まった会話を、解除の時刻に自動で再開するフックの実行ファイル
