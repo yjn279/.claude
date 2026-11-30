@@ -54,13 +54,13 @@ h1 span { background: linear-gradient(transparent 55%, var(--sticker) 55%, var(-
 .empty { padding: 32px 0; text-align: center; font-weight: 700; }
 .empty button { margin-top: 12px; background: var(--ink); color: #fff; border-radius: 999px; padding: 8px 20px; font-weight: 700; }
 
-.cards { --gap: 24px; --col-min: 240px; display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--col-min), 1fr)); gap: var(--gap); }
-.cards.masonry { display: block; position: relative; }
-.masonry .card { position: absolute; }
-.card { position: relative; min-width: 0; }
-.card > a { display: block; border-radius: 28px; }
-.media { position: relative; transition: transform 0.25s ease; }
-.gallery { display: flex; align-items: flex-start; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 28px; box-shadow: 0 8px 28px rgba(29, 36, 51, 0.12); transition: height 0.25s ease, box-shadow 0.25s ease; }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (min-width: 720px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; } }
+@media (min-width: 1000px) { .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.card { position: relative; min-width: 0; background: #fff; border-radius: 24px; box-shadow: 0 6px 24px rgba(29, 36, 51, 0.1); transition: transform 0.25s ease, box-shadow 0.25s ease; }
+.card > a { display: block; height: 100%; border-radius: 24px; }
+.media { position: relative; }
+.gallery { display: flex; align-items: flex-start; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 24px 24px 0 0; transition: height 0.25s ease; }
 .gallery::-webkit-scrollbar { display: none; }
 .gallery img { display: block; flex: 0 0 100%; width: 100%; height: auto; object-fit: contain; scroll-snap-align: start; }
 .badge { position: absolute; top: 12px; right: 12px; background: var(--sticker); color: var(--ink); border-radius: 999px; padding: 2px 12px; font-size: 13px; font-weight: 900; transform: rotate(4deg); box-shadow: 0 2px 6px rgba(29, 36, 51, 0.25); }
@@ -76,10 +76,9 @@ h1 span { background: linear-gradient(transparent 55%, var(--sticker) 55%, var(-
   .card:hover .nav, .card:focus-within .nav { opacity: 1; }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .card:hover .media, .card:focus-within .media { transform: translateY(-4px); }
-  .card:hover .gallery, .card:focus-within .gallery { box-shadow: 0 14px 34px rgba(29, 36, 51, 0.16); }
+  .card:hover, .card:focus-within { transform: translateY(-4px); box-shadow: 0 14px 34px rgba(29, 36, 51, 0.16); }
 }
-.body { display: grid; gap: 4px; padding: 14px 6px 0; }
+.body { display: grid; gap: 4px; padding: 14px 16px 18px; }
 .shop { color: #3d4556; font-size: 12px; line-height: 1.3; font-weight: 900; letter-spacing: 0.02em; }
 .name { font-size: 15px; line-height: 1.45; font-weight: 700; word-break: auto-phrase; line-break: strict; overflow-wrap: anywhere; }
 .card > a:hover .name { text-decoration: underline; }
@@ -100,12 +99,10 @@ h1 span { background: linear-gradient(transparent 55%, var(--sticker) 55%, var(-
 .notice { margin-top: 48px; color: var(--muted); font-size: 13px; }
 @media (max-width: 600px) {
   main { padding-top: 28px; }
-  .cards { --gap: 16px; --col-min: 150px; }
   .conditions { gap: 6px; }
   .conditions button { height: 36px; font-size: 14px; padding: 0 14px 0 10px; }
-  .gallery { box-shadow: 0 4px 14px rgba(29, 36, 51, 0.12); }
   .name { font-size: 14px; }
-  .body { padding: 12px 2px 0; }
+  .body { padding: 12px 10px 14px; }
   .labels li { padding: 0 5px; font-size: 11px; }
   .price { font-size: 20px; }
   .tools { margin-left: 0; width: 100%; justify-content: space-between; }
@@ -165,26 +162,7 @@ __PAGE__
     if (card.dots) [].forEach.call(card.dots.children, function (dot, k) { dot.classList.toggle('on', k === i); });
   }
 
-  // 高さの違うカードを、左から右・上から下の順に、いちばん低い列へ詰める
-  function layout() {
-    var style = getComputedStyle(grid);
-    var gap = parseFloat(style.getPropertyValue('--gap'));
-    var min = parseFloat(style.getPropertyValue('--col-min'));
-    var width = grid.clientWidth;
-    var n = Math.max(1, Math.floor((width + gap) / (min + gap)));
-    var w = (width - gap * (n - 1)) / n;
-    var heights = [];
-    for (var k = 0; k < n; k++) heights.push(0);
-    cards.forEach(showImage);
-    current.forEach(function (card) { card.el.style.width = w + 'px'; });
-    current.forEach(function (card) {
-      var col = heights.indexOf(Math.min.apply(null, heights));
-      card.el.style.left = col * (w + gap) + 'px';
-      card.el.style.top = heights[col] + 'px';
-      heights[col] += card.el.getBoundingClientRect().height + gap;
-    });
-    grid.style.height = Math.max(0, Math.max.apply(null, heights) - gap) + 'px';
-  }
+  function layout() { cards.forEach(showImage); }
 
   var queued = false;
   function schedule() {
@@ -244,7 +222,6 @@ __PAGE__
     });
   });
 
-  grid.classList.add('masonry');
   update();
   if (document.fonts) document.fonts.ready.then(schedule);
 })();
