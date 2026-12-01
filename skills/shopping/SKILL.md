@@ -1,9 +1,9 @@
 ---
-name: shopping-research
+name: shopping
 description: Researches products to buy, lays the candidates out as cards on one page that can be filtered by condition, switched by shop, and sorted by recommendation or price, and publishes it as an artifact. Use when the user wants to find, compare, or choose something to buy, see candidates together, or asks what to get, even if the user never says HTML or artifact.
 ---
 
-# Shopping Research
+# Shopping
 
 買いたいものを調べ、商品カードを並べた1枚の HTML にまとめて Artifact として公開する。利用者は、条件のラベルで絞り込み、店のタブで切り替え、おすすめ順と安い順で並べ替えながら候補を見比べ、買うものを決められる。毎回同じデザインになる。見た目と動きは固定の雛形が決めるので、毎回用意するのは商品データ（JSON 1つ）と画像だけである。
 
@@ -90,5 +90,5 @@ Artifact ツールで、書き出した HTML を公開し、URL を利用者に�
 `sample/products.json` は、架空の7商品の例である。次のコマンドで、書き出しが通ることを確かめられる。
 
 ```shell
-python3 build.py sample/products.json "${TMPDIR:-/tmp}/shopping-research-sample.html"
+python3 build.py sample/products.json "${TMPDIR:-/tmp}/shopping-sample.html"
 ```
