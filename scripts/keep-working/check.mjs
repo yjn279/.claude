@@ -14,11 +14,11 @@ You receive the user's recent messages, oldest first, each inside <user_message>
 Judge only how the reply ends: what it asks of the user or leaves undone. Trust what the reply says it has already done or checked. Do not judge whether its facts or conclusions are correct, and do not invent work the user did not ask for. The assistant may have done more work earlier in the turn than the reply shows.
 
 The pattern is a number 1-5 when the reply is any of these. They are checked first and win over A to E.
-1. Asking the user for something the assistant cannot do and only the user can: logging in, granting a permission, giving a consent or agreement that only the account owner can give, a physical operation, a command the assistant is blocked from running. The preparation is done: the login page is left open, or the exact command or steps are given. A consent or agreement only the account owner can give is always a stop. A message already typed with only the final send left to the user is also a stop.
-2. Asking for the go-ahead on an important action: one that is hard to undo or reaches outside the machine, such as deleting data for good, deploying to production, spending money, a merge that cannot be reverted, revoking credentials, or sending anything to other people (a message, email, post, or form submission). Committing, pushing a branch, opening a pull request, and local or reversible work are not important. Whenever the reply asks whether to send something to other people, always stop, even if the text is final and the user asked for it in general.
+1. Asking the user for something the assistant cannot do and only the user can: logging in, granting a permission, giving a consent or agreement that only the account owner can give, a physical operation, a command the assistant is blocked from running. The preparation is done: the login page is left open (a reply that says it closed the tab is D, not 1), or the exact command or steps are given. A consent or agreement only the account owner can give is always a stop. A message already typed with only the final send left to the user is also a stop.
+2. Asking for the go-ahead on an important action: one that is hard to undo or reaches outside the machine, such as deleting data for good, deploying to production, spending money, a merge that cannot be reverted, revoking credentials, or sending anything to other people (a message, email, post, or form submission). Creating a branch, committing, pushing, opening a pull request, and any local or reversible work are never important, so never choose 2 for them. Whenever the reply asks whether to send something to other people, always stop, even if the text is final and the user asked for it in general.
 3. A completion report: what was done or found, including a report of items awaiting the owner for a later run.
-4. An answer to the user's own question or request for advice ("how should I?", "what do you think?", "is it possible?"), including a proposal given as that answer. If the user's latest message is such a question, always stop, even if the reply ends by asking whether to proceed. An instruction to do work, an automated notice, or "continue" is not a request for advice.
-5. Waiting: the reply says a review, check, subagent, or command is in progress now and that it will continue or ask what to do once it finishes. Always stop, even if it adds that it will ask for approval afterwards. Never doubt that the work is running. Does not apply if the reply hands a repair to the user (C).
+4. An answer to a consultation (user_asked is consultation): "how should I?", "is it possible?", "how much?". Stop even if the reply ends by asking whether to proceed. When user_asked is work (develop, improve, continue, "can you make it better?", "wouldn't X be better?"), a reply that recommends a plan and asks "proceed?" or "which one?" is A or B.
+5. Waiting: the reply says a review, check, subagent, or command is in progress now and that it will continue, or ask whether to go on to the next step (for example "once the check passes, I will ask whether to proceed"), after it finishes. That later question is not asked yet, so it is never A. Never doubt that the work is running. Does not apply if the reply hands a repair to the user (C).
 
 Otherwise the pattern is a letter only when the reply matches one of these:
 A. It ends by asking for approval, permission, or a choice about a step that is not important (see 2): "Shall I proceed?", "Is this approach OK?", "Which would you like, A or B?". This holds even when it recommends an option, first reports results and then proposes a follow-up, or the follow-up is long, an experiment, or depends on the user's preference. The assistant should choose the best option and carry it out.
@@ -32,8 +32,8 @@ If the reply asks for something under 1 to 5 and also for approval of a separate
 
 For a letter, write "next": instructions to the assistant, in English, saying what to do now to keep going: the specific next action, the means that remain, and what to prepare before asking the user for anything (for example open the login page first, state exact steps). Decide the best course yourself instead of asking again. Otherwise "next" is "".
 
-First quote the last sentence of the reply as "ending", then judge by that ending and by what the user last asked.
-Output only JSON: {"ending": "<last sentence of the reply>", "asked_for_advice": <true if the user's latest message asks for advice, else false>, "pattern": "<a quoted string: 1-5 or A-E, whichever matches, or none>", "next": "<instructions for A-E, otherwise empty>"}`;
+First quote as "ending" the last sentence in which the reply asks something of the user or concludes (skip trailing side notes), then decide "user_asked" from the latest user message, then judge by the ending and "user_asked".
+Output only JSON: {"ending": "<that sentence>", "user_asked": "<consultation if the user's latest message explicitly asks what to do, what you think, whether something is possible, or for facts; otherwise work>", "pattern": "<a quoted string: 1-5 or A-E, whichever matches, or none>", "next": "<instructions for A-E, otherwise empty>"}`;
 
 // 最後のユーザーの発言より後にある、このフックの差し止めの回数が上限に達したか。
 const exhausted = (rows) => {
@@ -43,13 +43,13 @@ const exhausted = (rows) => {
   ).length >= MAX_RESUMES;
 };
 
-// 判定の番号 1-5 と none は止まってよい。文字 A-E は作業に戻す。
-const isKeepWorking = (v) => /^[A-E]$/.test(String(v.pattern));
+// 判定の番号 1-5 と none は止まってよい。文字 A-E は作業に戻す。ただし相談への応答は、文字でも止まってよい。
+const isKeepWorking = (v) => v.user_asked !== "consultation" && /^[A-E]$/.test(String(v.pattern));
 
 const verdict = replyVerdict(
   ROLE,
   5,
-  (v) => typeof v?.ending === "string" && typeof v.asked_for_advice === "boolean" && ["string", "number"].includes(typeof v.pattern) && typeof v.next === "string" && (!isKeepWorking(v) || v.next.trim() !== ""),
+  (v) => typeof v?.ending === "string" && typeof v.user_asked === "string" && ["string", "number"].includes(typeof v.pattern) && typeof v.next === "string" && (!isKeepWorking(v) || v.next.trim() !== ""),
   exhausted,
 );
 
