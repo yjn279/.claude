@@ -10,7 +10,7 @@ const fail = (message) => {
 // 発言の本文を返す。ユーザーが書いた地の文が無い行は空文字を返す。
 // 「Orca restarted」「[Orca: 」で始まる行と、本文が「Continue where you left off.」だけの行は、Orca が会話へ自動で差し込む定型文。
 const NOT_PROSE = /^(<task-notification>|<ci-monitor-event>|<local-command-stdout>|\[Request interrupted|<bash-input>|Orca restarted[.,] |\[Orca: )|^Continue where you left off\.$/;
-const bodyOf = (row) => {
+export const bodyOf = (row) => {
   if (row.type !== "user" || row.isMeta || row.isCompactSummary) return "";
   const { content } = row.message ?? {};
   const text = Array.isArray(content)
@@ -24,15 +24,17 @@ const bodyOf = (row) => {
 
 // 標準入力から Stop フックの入力を読み、Haiku の判定を返す。
 // role は Haiku への指示、maxMessages は渡す発言の件数、isValid は判定が決めた形に合うかを確かめる関数。
-// 言い直しの途中のとき、応答が無いとき、ユーザーの発言が無いときは、判定せずに終了する。
-export function replyVerdict(role, maxMessages, isValid) {
+// 応答が無いとき、ユーザーの発言が無いときは、判定せずに終了する。
+// 言い直しの途中（stop_hook_active が真）のときも判定せずに終了する。ただし stopWhen を渡したときは、代わりに stopWhen が終了を決める。
+// stopWhen は会話記録の全行を受け取り、真なら判定せずに終了する関数。
+export function replyVerdict(role, maxMessages, isValid, stopWhen) {
   let input;
   try {
     input = JSON.parse(fs.readFileSync(0, "utf8"));
   } catch (e) {
     fail(`入力 JSON を読めない: ${e.message}`);
   }
-  if (input.stop_hook_active || !input.last_assistant_message) process.exit(0);
+  if (!input.last_assistant_message || (!stopWhen && input.stop_hook_active)) process.exit(0);
 
   // Haiku に渡す発言は、prompt_id に一致する最後の行までで、本文が空でない最後の maxMessages 件。
   let rows;
@@ -41,6 +43,7 @@ export function replyVerdict(role, maxMessages, isValid) {
   } catch (e) {
     fail(`会話記録を読めない: ${e.message}`);
   }
+  if (stopWhen?.(rows)) process.exit(0);
   const current = rows.findLastIndex((r) => r.promptId === input.prompt_id);
   if (current < 0) fail(`prompt_id ${input.prompt_id} に一致する行が会話記録に無い`);
   const userMessages = rows.slice(0, current + 1).map(bodyOf).filter(Boolean).slice(-maxMessages);
