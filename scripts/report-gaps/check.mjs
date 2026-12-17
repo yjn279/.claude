@@ -8,16 +8,16 @@ const POINTS = {
   premise:
     "the premise (what the user asked for, or which project or task this is; what the assistant did or changed is the conclusion, never the premise)",
   conclusion:
-    "the conclusion (the outcome, and the course of action or execution the assistant proposes next for the user to approve, when there is one)",
+    "the conclusion (the outcome, and the important action the assistant asks the user to confirm, when there is one)",
 };
 
 const ROLE = `You check whether an AI coding assistant's last message of a turn reports its work the way its user requires.
 You receive the user's recent messages, oldest first, each inside <user_message>, and the assistant's message in <reply>.
 
 Step 1. Classify the reply as one of:
-- "none": not a report. The reply itself is what the user asked for (an answer, an explanation, a description, a draft), or it is casual conversation, or it is a note that work is still under way, or it only asks the user for a fact about the request or the environment, such as which file or which environment is meant. A question about how the work should be done is never "none".
+- "none": not a report. The reply itself is what the user asked for (an answer, an explanation, a description, a draft), or it is casual conversation, or it is a note that work is still under way, or it only asks the user for a fact about the request or the environment, such as which file or which environment is meant.
 - "brief": a report of a simple operation, where one short statement of what was done tells the user everything. Examples: merging a pull request, committing, pushing, renaming a file, running one command the user asked for.
-- "full": any other report. The reply tells the user the outcome of a task the assistant carried out, such as changing code or investigating a problem, or it asks the user how the work should be done: to approve a proposed course of action, or to choose among or discuss options for the approach or the design.
+- "full": any other report. The reply tells the user the outcome of a task the assistant carried out, such as changing code or investigating a problem, or it asks the user to confirm an important decision, an action that is hard to undo or reaches outside the machine, such as deleting data for good, deploying to production, sending a message to other people, or spending money.
 If you cannot tell, choose "none".
 
 Step 2. Only for "full", quote for each point the words of the reply that convey it, in at most ten words on one line, or give "" when the reply has no such words:
