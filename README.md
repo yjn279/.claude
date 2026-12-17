@@ -32,6 +32,7 @@
 | :-- | :-- | :-- |
 | `humanizer` | blader/humanizer | AI が書いたような文章を書き手の言葉へ直す |
 | `communication` | このリポジトリ | 自分の名前で送る日本語のメッセージ全般を、本人の書き方で下書き・推敲する |
+| `estimate` | このリポジトリ | 作業をポイントで見積もり、実時間の記録から現実の時間へ換算する |
 | `git-flow` | このリポジトリ | ブランチ・worktree・Pull Request の運用 |
 | `imagegen` | このリポジトリ | 画像の生成と編集 |
 | `manage` | このリポジトリ | メインエージェントを管理役に徹させ、実務をサブエージェントへ任せる |
@@ -55,6 +56,8 @@
 `/trinity:run` は実行するプロジェクトのルートに `.trinity/<run>/` を作り、worktree とログをそこへ置き、`~/.claude/` 配下には実行時の成果物を作らない。
 
 `scripts/auto-resume/` は、判定と再開の記録を `~/.claude/resume-logs/` に、会話ごとの再開の状態を `~/.claude/auto-resume/` に置く。いずれもバージョン管理しない。
+
+`skills/estimate/` は、見積もりと実時間の記録を `~/.claude/estimates.jsonl` に追記する。バージョン管理しない。
 
 ## References
 
