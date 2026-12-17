@@ -25,8 +25,8 @@ export const bodyOf = (row) => {
 // 標準入力から Stop フックの入力を読み、Haiku の判定を返す。
 // role は Haiku への指示、maxMessages は渡す発言の件数、isValid は判定が決めた形に合うかを確かめる関数。
 // 応答が無いとき、ユーザーの発言が無いときは、判定せずに終了する。
-// 言い直しの途中（stop_hook_active が真）のときも、判定せずに終了する。
-// stopWhen（会話記録の全行を受け取り、真なら判定せずに終了する関数）を渡したときは、この終了の代わりに stopWhen で終了を決める。
+// 言い直しの途中（stop_hook_active が真）のときも判定せずに終了する。ただし stopWhen を渡したときは、代わりに stopWhen が終了を決める。
+// stopWhen は会話記録の全行を受け取り、真なら判定せずに終了する関数。
 export function replyVerdict(role, maxMessages, isValid, stopWhen) {
   let input;
   try {
