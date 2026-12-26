@@ -1,6 +1,6 @@
 ---
 name: ai-usage-report
-description: 毎週土曜に Claude・Codex・Grok の利用枠とトークン量をグラフ中心の HTML レポートにまとめる
+description: 毎週土曜に Claude・Codex の利用枠とトークン量をグラフ中心の HTML レポートにまとめる
 ---
 
 AI 利用状況レポートの定期実行です。人はいないので、途中で質問せずに最後まで進めてください。

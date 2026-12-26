@@ -12,7 +12,7 @@ import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-TOOLS = [("claude", "Claude"), ("codex", "Codex"), ("grok", "Grok")]
+TOOLS = [("claude", "Claude"), ("codex", "Codex")]
 WEEKDAYS = "月火水木金土日"
 HIT_NAMES = {"five_hour": "5 時間枠", "seven_day": "週間枠", "seven_day_opus": "週間枠（Opus）", "seven_day_sonnet": "週間枠（Sonnet）"}
 WARN_PERCENT = 80
@@ -22,13 +22,13 @@ CSS = """
   color-scheme: light dark;
   --bg: #f7f6f2; --card: #ffffff; --text: #1d1d22; --muted: #62626c;
   --line: #d9d8d0; --track: #e9e8e2; --warn: #c8281c;
-  --claude: #d4622a; --codex: #2563eb; --grok: #c026a3;
+  --claude: #d4622a; --codex: #2563eb;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #131318; --card: #1d1d25; --text: #f1f0ec; --muted: #a6a6b2;
     --line: #3a3a46; --track: #2d2d38; --warn: #ff7468;
-    --claude: #ff9a62; --codex: #6ea2ff; --grok: #f07ad8;
+    --claude: #ff9a62; --codex: #6ea2ff;
   }
 }
 * { box-sizing: border-box; }
@@ -49,7 +49,7 @@ h2 small { margin-left: 8px; font-size: 12px; font-weight: 400; color: var(--mut
 }
 .card h3 { margin: 0 0 10px; font-size: 16px; display: flex; gap: 8px; align-items: baseline; }
 .card h3 small { font-size: 12px; font-weight: 400; color: var(--muted); }
-.claude { --tool: var(--claude); } .codex { --tool: var(--codex); } .grok { --tool: var(--grok); }
+.claude { --tool: var(--claude); } .codex { --tool: var(--codex); }
 .gauge { margin-bottom: 12px; }
 .gauge:last-child { margin-bottom: 0; }
 .gauge .row { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; font-size: 14px; }
@@ -66,9 +66,9 @@ svg text { fill: var(--text); font-family: inherit; }
 svg .muted { fill: var(--muted); }
 svg .axis { stroke: var(--line); stroke-width: 1; }
 svg .track { fill: var(--track); }
-svg .claude-f { fill: var(--claude); } svg .codex-f { fill: var(--codex); } svg .grok-f { fill: var(--grok); }
+svg .claude-f { fill: var(--claude); } svg .codex-f { fill: var(--codex); }
 svg .warn-f { fill: var(--warn); }
-svg .bar-claude { fill: var(--claude); } svg .bar-codex { fill: var(--codex); } svg .bar-grok { fill: var(--grok); } svg .bar-other { fill: var(--muted); }
+svg .bar-claude { fill: var(--claude); } svg .bar-codex { fill: var(--codex); } svg .bar-other { fill: var(--muted); }
 svg .dim { opacity: .45; }
 svg .tick { stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 2 2; }
 svg .spark { fill: none; stroke: var(--codex); stroke-width: 2; stroke-linejoin: round; }
@@ -239,22 +239,13 @@ def codex_card(data, days):
     return card("codex", "Codex", limits["planType"], body)
 
 
-def grok_card(data):
-    limits = data["grok"]["limits"]
-    if limits["status"] == "ok":
-        body = "".join(gauge(w["label"], w["usedPercent"], w["resetsAt"], "grok") for w in limits["windows"])
-    else:
-        body = unavailable(limits["reason"])
-    return card("grok", "Grok", "", body)
-
-
 def card(tool, name, note, body):
     small = f"<small>{esc(note)}</small>" if note else ""
     return f'<div class="card {tool}"><h3>{name}{small}</h3>{body}</div>'
 
 
 def fig_gauges(data, days):
-    cards = claude_card(data) + codex_card(data, days) + grok_card(data)
+    cards = claude_card(data) + codex_card(data, days)
     return f'<section><h2>利用枠<small>使用 % ・ 点線は {WARN_PERCENT}%</small></h2><div class="cards">{cards}</div></section>'
 
 

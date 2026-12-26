@@ -1,11 +1,11 @@
 ---
 name: ai-usage-report
-description: Claude・Codex・Grok の実行日の前日までの 7 暦日の利用ログと利用枠を集計し、1 枚の HTML レポート（ゲージ、日別トークン、モデル別、前週比、トークンの中身）を ~/.claude/usage-data/ai-usage/ に書く。定期実行でも手動でも使う。AI ツールの使用量、利用枠の残り、トークン消費を確認したいときに使う。
+description: Claude・Codex の実行日の前日までの 7 暦日の利用ログと利用枠を集計し、1 枚の HTML レポート（ゲージ、日別トークン、モデル別、前週比、トークンの中身）を ~/.claude/usage-data/ai-usage/ に書く。定期実行でも手動でも使う。AI ツールの使用量、利用枠の残り、トークン消費を確認したいときに使う。
 ---
 
 # AI Usage Report
 
-Claude・Codex・Grok の使用量を、実行日の前日までの 7 暦日（日付の区切りは Asia/Tokyo）で集計し、HTML と JSON を書く。スクリプトは `~/.claude/skills/ai-usage-report/` にあり、標準ライブラリだけで動く。
+Claude・Codex の使用量を、実行日の前日までの 7 暦日（日付の区切りは Asia/Tokyo）で集計し、HTML と JSON を書く。スクリプトは `~/.claude/skills/ai-usage-report/` にあり、標準ライブラリだけで動く。
 
 出力（`<今日>` は `TZ=Asia/Tokyo date +%F` で求める `YYYY-MM-DD`）：
 
@@ -40,11 +40,11 @@ Claude・Codex・Grok の使用量を、実行日の前日までの 7 暦日（�
 4. **HTML ができたことを確かめる。** `~/.claude/usage-data/ai-usage/<今日>.html` が存在することを確認する。
 5. **報告する。** 次の 3 つだけを書く。前置きや図の解説は書かない。
    - HTML のパス
-   - 取得できなかった利用枠と、その理由（Grok は取得できない。理由は JSON の `grok.limits` にある）
+   - 取得できなかった利用枠と、その理由
    - 集計の注意（Claude の重複記録を排除して数えたことなど、あれば 1 行。無ければ書かない）
 
 ## Rules
 
 - どのコマンドもエラー終了したら、エラー全文をそのまま報告して止める。値を補ったり、やり直しで取り繕ったりしない。
-- Grok のバックグラウンドサービスを起動しない。`~/.grok`・`~/.codex` のファイルを書き換えない。
-- 検証や試験で書き出し先を変えるときは、`collect.py` の `--out-dir` を使う。入力の読み取り先は `--claude-dir`・`--codex-dir`・`--grok-dir`、集計日は `--date` で変えられる。
+- `~/.codex` のファイルを書き換えない。
+- 検証や試験で書き出し先を変えるときは、`collect.py` の `--out-dir` を使う。入力の読み取り先は `--claude-dir`・`--codex-dir`、集計日は `--date` で変えられる。
