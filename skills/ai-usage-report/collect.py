@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Claude・Codex・Grok の利用ログを集計し、集計値の JSON を書く。"""
+"""Claude・Codex の利用ログを集計し、集計値の JSON を書く。"""
 
 import argparse
 import json
-import subprocess
 import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -302,56 +301,18 @@ def collect_codex(root, prev_days, week_days):
     }
 
 
-def grok_tokens(usage, where):
-    try:
-        cached = usage["cachedReadTokens"]
-        written = usage["cacheCreationTokens"]
-        fresh = usage["inputTokens"] - cached - written
-        tokens = {
-            "input": fresh,
-            "cacheWrite": written,
-            "cacheRead": cached,
-            "output": usage["outputTokens"],
-        }
-        total = usage["totalTokens"]
-    except KeyError as e:
-        raise CollectError(f"{where}: usage に {e} が無い") from e
-    if fresh < 0:
-        raise CollectError(f"{where}: inputTokens がキャッシュ分より小さい")
-    if total != usage["inputTokens"] + usage["outputTokens"]:
-        raise CollectError(f"{where}: totalTokens が inputTokens + outputTokens と一致しない")
-    return tokens
-
-
-def grok_limits(grok_bin):
-    """`grok usage --json` を実行し、結果を利用枠にする。サービスは起動しない。"""
-    command = [str(grok_bin), "usage", "--json"]
-    try:
-        run = subprocess.run(command, capture_output=True, text=True, timeout=60)
-    except (OSError, subprocess.TimeoutExpired) as e:
-        raise CollectError(f"{' '.join(command)} を実行できない: {e}") from e
-    if run.returncode != 0:
-        reason = (run.stderr.strip() or run.stdout.strip() or f"終了コード {run.returncode}").removeprefix("Error: ")
-        return {"status": "unavailable", "reason": reason}
-    try:
-        windows = json.loads(run.stdout)["windows"]
-    except (json.JSONDecodeError, KeyError, TypeError) as e:
-        raise CollectError(f"grok usage --json の出力が想定の形ではない: {run.stdout[:300]!r}") from e
-    return {"status": "ok", "windows": checked_windows(windows, "grok usage --json", "usedPercent")}
-
-
-def checked_windows(windows, where, percent_key):
-    """[{"label", percent_key, "resetsAt"}] の形を検証し、利用枠の窓にそろえる。"""
+def checked_windows(windows, where):
+    """[{"label", "percent", "resetsAt"}] の形を検証し、利用枠の窓にそろえる。"""
     if not isinstance(windows, list) or not windows:
         raise CollectError(f"{where}: windows が空、または配列ではない")
     result = []
     for window in windows:
         if (
             not isinstance(window, dict)
-            or set(window) != {"label", percent_key, "resetsAt"}
+            or set(window) != {"label", "percent", "resetsAt"}
             or not isinstance(window["label"], str)
-            or isinstance(window[percent_key], bool)
-            or not isinstance(window[percent_key], (int, float))
+            or isinstance(window["percent"], bool)
+            or not isinstance(window["percent"], (int, float))
         ):
             raise CollectError(f"{where}: 窓の形が想定と違う: {window!r}")
         try:
@@ -363,80 +324,11 @@ def checked_windows(windows, where, percent_key):
         result.append(
             {
                 "label": window["label"],
-                "usedPercent": window[percent_key],
+                "usedPercent": window["percent"],
                 "resetsAt": resets.astimezone(TZ).isoformat(timespec="seconds"),
             }
         )
     return result
-
-
-def collect_grok(root, grok_bin, prev_days, week_days):
-    first = prev_days[0]
-    last = week_days[-1]
-    days = {d.isoformat(): zero() for d in prev_days + week_days}
-    models = {}
-    week_set = set(week_days)
-    sessions = set()
-    turns = in_range = week_turns = 0
-    cost = {"week": 0, "prev": 0}
-
-    for path in sorted(root.glob("*/*/usage.json")):
-        if path.stat().st_mtime < datetime.combine(first, datetime.min.time(), TZ).timestamp():
-            continue
-        data = json.loads(path.read_text(encoding="utf-8"))
-        session_id = data["sessionId"]
-        if session_id in sessions:
-            raise CollectError(f"{path}: セッション ID {session_id} が重複している")
-        sessions.add(session_id)
-        sums = zero()
-        sum_cost = 0
-        for turn in data["turns"]:
-            where = f"{path} (turn {turn['turnNumber']})"
-            tokens = grok_tokens(turn, where)
-            add(sums, tokens)
-            sum_cost += turn["costUsdTicks"]
-            turns += 1
-            day = local_date(turn["endedAt"])
-            if not first <= day <= last:
-                continue
-            model_sum = zero()
-            for model, usage in turn["modelUsage"].items():
-                part = grok_tokens(usage, f"{where} {model}")
-                add(model_sum, part)
-                period = "week" if day in week_set else "prev"
-                add(models.setdefault(model, {"week": zero(), "prev": zero()})[period], part)
-            if model_sum != tokens:
-                raise CollectError(f"{where}: modelUsage の合計がターンの値と一致しない")
-            in_range += 1
-            period = "week" if day in week_set else "prev"
-            week_turns += period == "week"
-            cost[period] += turn["costUsdTicks"]
-            add(days[day.isoformat()], tokens)
-        if sums != grok_tokens(data["session"], f"{path} session") or sum_cost != data["session"]["costUsdTicks"]:
-            raise CollectError(f"{path}: turns の合計が session の値と一致しない")
-
-    for path in sorted(root.glob("*/*/")):
-        if (path / "usage.json").exists():
-            continue
-        updates = path / "updates.jsonl"
-        if updates.exists() and any(
-            row.get("params", {}).get("update", {}).get("sessionUpdate") == "turn_completed"
-            for row in iter_jsonl(updates)
-        ):
-            raise CollectError(f"{path}: turn_completed があるが usage.json が無い")
-
-    return {
-        "daily": days,
-        "models": models,
-        "costUsdTicks": cost,
-        "limits": grok_limits(grok_bin),
-        "counts": {
-            "sessions": len(sessions),
-            "turns": turns,
-            "turnsInRange": in_range,
-            "turnsWeek": week_turns,
-        },
-    }
 
 
 def collect_claude_limits(path):
@@ -454,7 +346,7 @@ def collect_claude_limits(path):
         return {"status": "unavailable", "reason": data["unavailable"]}
     if set(data) != {"windows"}:
         raise CollectError(f"{path}: windows か unavailable のどちらか 1 つだけを持つ必要がある")
-    return {"status": "ok", "windows": checked_windows(data["windows"], str(path), "percent")}
+    return {"status": "ok", "windows": checked_windows(data["windows"], str(path))}
 
 
 def parse_args(argv):
@@ -463,8 +355,6 @@ def parse_args(argv):
     p.add_argument("--out-dir", type=Path, default=HOME / ".claude/usage-data/ai-usage")
     p.add_argument("--claude-dir", type=Path, default=HOME / ".claude/projects")
     p.add_argument("--codex-dir", type=Path, default=HOME / ".codex")
-    p.add_argument("--grok-dir", type=Path, default=HOME / ".grok")
-    p.add_argument("--grok-bin", type=Path, default=HOME / ".grok/bin/grok")
     p.add_argument("--claude-usage", type=Path, help="Claude の利用枠を書いたファイル（SKILL.md の形）")
     return p.parse_args(argv)
 
@@ -484,7 +374,6 @@ def main(argv=None):
             "limits": collect_claude_limits(args.claude_usage),
         },
         "codex": collect_codex(args.codex_dir, prev_days, week_days),
-        "grok": collect_grok(args.grok_dir / "sessions", args.grok_bin, prev_days, week_days),
     }
     args.out_dir.mkdir(parents=True, exist_ok=True)
     out = args.out_dir / f"{today.isoformat()}.json"
