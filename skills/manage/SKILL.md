@@ -6,7 +6,7 @@ hooks:
     - matcher: "Agent"
       hooks:
         - type: command
-          command: "\"$HOME/.claude/scripts/fable-advice/advise.mjs\""
+          command: "\"$HOME/.claude/skills/manage/advise.mjs\""
           timeout: 120
 ---
 

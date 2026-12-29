@@ -3,52 +3,6 @@
   "permissions": {
     "defaultMode": "auto"
   },
-  "hooks": {
-    "StopFailure": [
-      {
-        "matcher": "rate_limit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$HOME/.claude/scripts/auto-resume/detect.mjs\"",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$HOME/.claude/scripts/language-drift/check.mjs\"",
-            "timeout": 60
-          },
-          {
-            "type": "command",
-            "command": "\"$HOME/.claude/scripts/report-gaps/check.mjs\"",
-            "timeout": 60
-          },
-          {
-            "type": "command",
-            "command": "\"$HOME/.claude/scripts/keep-working/check.mjs\"",
-            "timeout": 60
-          }
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$HOME/.claude/scripts/delegate-work/check.mjs\"",
-            "timeout": 30
-          }
-        ]
-      }
-    ]
-  },
   "enabledPlugins": {
     "claude-md-management@claude-plugins-official": true,
     "feature-dev@claude-plugins-official": true,

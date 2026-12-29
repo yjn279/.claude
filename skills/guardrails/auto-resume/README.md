@@ -23,7 +23,7 @@
 
 ## Files
 
-仕組みは次の 2 つのファイルからなり、呼び出しの設定は `~/.claude/settings.json` の `hooks.StopFailure` にある。
+仕組みは次の 2 つのファイルからなり、呼び出しの設定は `~/.claude/skills/guardrails/hooks/hooks.json` の `hooks.StopFailure` にある。
 
 | ファイル | 役割 |
 | :-- | :-- |
@@ -41,14 +41,14 @@
 | `LATE_LIMIT_MINUTES` | `720` | この分数を超えて遅れたら再開しない。長く触っていない端末が古い作業を突然動かすのを防ぐ |
 | `RESUME_PROMPT` | — | 再開したときに最初に渡す指示 |
 
-仕組み全体を止めるには、 `~/.claude/settings.json` から `StopFailure` のフックを外す。一時的に止めるときは、環境変数 `CLAUDE_AUTO_RESUME` に `off` （ `0` ・ `false` も可）を入れて Claude Code を起動する。どちらの場合も、すでに待っている処理は止まらないため、 `~/.claude/auto-resume/state.json` で番号を調べて `kill <pid>` で終わらせる。
+仕組み全体を止めるには、 `~/.claude/skills/guardrails/hooks/hooks.json` から `StopFailure` のフックを外す。一時的に止めるときは、環境変数 `CLAUDE_AUTO_RESUME` に `off` （ `0` ・ `false` も可）を入れて Claude Code を起動する。どちらの場合も、すでに待っている処理は止まらないため、 `~/.claude/auto-resume/state.json` で番号を調べて `kill <pid>` で終わらせる。
 
 ## Verification
 
 上限に当たるのを待たずに、端から端まで確かめられる。
 
 ```shell
-~/.claude/scripts/auto-resume/check.sh
+~/.claude/skills/guardrails/auto-resume/check.sh
 ```
 
 使い捨ての会話を書類フォルダの下に作り、その会話が終わる瞬間に上限の文面を流し込み、数分後に本当に再開されるかを見る。最後に、作ったものをすべて消す。許可の要る書類フォルダの下を通ることまで含めて確かめる。

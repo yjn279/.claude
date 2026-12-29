@@ -11,18 +11,11 @@
 ├── scheduled-tasks/            # Claude のアプリのスケジュールタスクの指示文。タスクごとに `<name>/SKILL.md` を置く
 ├── skills/                     # Skill 群と、このリポジトリで作るプラグイン
 ├── scripts/
-│   ├── auto-resume/            # 使用量の上限で止まった会話を、解除の時刻に自動で再開するフックの実行ファイル
-│   ├── delegate-work/          # 作業が要る依頼かを Haiku が判断し、要るときは実行を Sonnet のサブエージェントへ任せるよう促すフックの実行ファイル
-│   ├── fable-advice/           # manage Skill でサブエージェントが報告を返した後に Fable へ問いかけを求めるフックの実行ファイル
-│   ├── keep-working/           # 承認待ち・相談・早合点で止まった応答を見つけて作業へ戻すフックの実行ファイル
-│   ├── language-drift/         # 応答の言語のずれを見つけて言い直させるフックの実行ファイル
-│   ├── report-gaps/            # 報告に欠けた前提・結論を見つけて言い直させるフックの実行ファイル
-│   ├── cloud-setup.sh          # 手元の `~/.claude/` をクラウドのセッションで再現するスクリプト
-│   └── reply-verdict.mjs       # language-drift・report-gaps・keep-working が使う、応答への判定を Haiku から受け取る処理
+│   └── cloud-setup.sh          # 手元の `~/.claude/` をクラウドのセッションで再現するスクリプト
 ├── apm.lock.yaml               # 外部から取り込む Skill の、固定した版と中身のハッシュ
 ├── apm.yml                     # 外部から取り込む Skill と、その版の範囲の宣言
 ├── CLAUDE.md                   # すべてのプロジェクトに共通する指示
-├── settings.json               # フック・権限・利用するプラグインの宣言
+├── settings.json               # 権限や通知などの設定と、外部のプラグインの宣言
 └── README.md
 ```
 
@@ -66,7 +59,18 @@ HOME="$(mktemp -d)" APM_HOME="$PWD" apm update -g --yes
 
 | Plugin | 役割 |
 | :-- | :-- |
+| `guardrails` | どの会話でも働くフックをまとめ、作業の進め方と応答の質を保つ |
 | `idle-compact` | 停止中。有効にすると、最後のターンから `54` 分（プロンプトキャッシュの有効期間 `1` 時間の `90%` ）が過ぎたとき、会話が `10` 万トークン以上あれば圧縮する |
+
+`guardrails` は次のフックを持つ。呼び出しの設定は `skills/guardrails/hooks/hooks.json` にあり、実行ファイルはフックごとのフォルダに置く。
+
+| フック | 働くとき | 役割 |
+| :-- | :-- | :-- |
+| `delegate-work` | 依頼を受けたとき | 作業が要る依頼かを Haiku が判断し、要るときは実行を Sonnet のサブエージェントへ任せるよう促す |
+| `language-drift` | 応答を終えるとき | 応答の言語のずれを見つけて言い直させる |
+| `report-gaps` | 応答を終えるとき | 報告に欠けた前提・結論を見つけて言い直させる |
+| `keep-working` | 応答を終えるとき | 承認待ち・相談・早合点で止まった応答を見つけて作業へ戻す |
+| `auto-resume` | 使用量の上限で止まったとき | 解除の時刻に、止まった会話を自動で再開する |
 
 ## Cloud
 
@@ -84,7 +88,7 @@ curl -fsSL https://raw.githubusercontent.com/yjn279/.claude/main/scripts/cloud-s
 
 | 対象 | 動かない理由 |
 | :-- | :-- |
-| `scripts/auto-resume/` | macOS の `caffeinate` を使い、解除の時刻まで動き続ける PC が要る |
+| `guardrails` のうち、 `auto-resume` | macOS の `caffeinate` を使い、解除の時刻まで動き続ける PC が要る |
 | `scheduled-tasks/` | 実行の予定は手元の Claude のアプリが持ち、手元の PC のフォルダを読み書きする |
 | `git-flow` のうち、 `gh pr` ・ `gh issue` とリモートのブランチの削除 | クラウドの GitHub 接続が許さない。Pull Request の作成とマージは `gh api` でできる |
 | `imagegen` | ログイン済みの Codex CLI が要る |
@@ -96,7 +100,7 @@ curl -fsSL https://raw.githubusercontent.com/yjn279/.claude/main/scripts/cloud-s
 
 `/trinity:run` は実行するプロジェクトのルートに `.trinity/<run>/` を作り、worktree とログをそこへ置き、`~/.claude/` 配下には実行時の成果物を作らない。
 
-`scripts/auto-resume/` は、判定と再開の記録を `~/.claude/resume-logs/` に、会話ごとの再開の状態を `~/.claude/auto-resume/` に置く。いずれもバージョン管理しない。
+`guardrails` の `auto-resume` は、判定と再開の記録を `~/.claude/resume-logs/` に、会話ごとの再開の状態を `~/.claude/auto-resume/` に置く。いずれもバージョン管理しない。
 
 `skills/estimate/` は、見積もりと実時間の記録を `~/.claude/estimates.jsonl` に追記する。バージョン管理しない。
 

@@ -1,0 +1,5 @@
+{
+  "name": "guardrails",
+  "version": "0.1.0",
+  "description": "Hooks that delegate work to subagents, send flawed or premature replies back for correction, and resume conversations stopped by a usage limit."
+}
