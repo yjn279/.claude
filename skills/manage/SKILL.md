@@ -6,7 +6,7 @@ hooks:
     - matcher: "Agent"
       hooks:
         - type: command
-          command: "\"$HOME/.claude/skills/manage/advise.mjs\""
+          command: "\"${CLAUDE_PLUGIN_ROOT}/advise.mjs\""
           timeout: 120
 ---
 

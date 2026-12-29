@@ -1,0 +1,14 @@
+{
+  "name": "yjn279",
+  "description": "Claude Code hooks and skills by yjn279.",
+  "owner": {
+    "name": "yjn279"
+  },
+  "plugins": [
+    {
+      "name": "yjn279",
+      "source": "./skills/yjn279",
+      "skills": ["./published"]
+    }
+  ]
+}

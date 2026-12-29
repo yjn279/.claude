@@ -1,6 +1,33 @@
 # personal `~/.claude/` config
 
-このリポジトリは、そのまま `~/.claude/` の中身として動かす個人設定である。バージョン管理するのは設定・Skill・フックなどのスクリプト・スケジュールタスクの指示文だけで、Claude Code が実行時に作るデータは `.gitignore` で除外する。
+このリポジトリは、そのまま `~/.claude/` の中身として動かす個人設定である。バージョン管理するのは設定・Skill・フックなどのスクリプト・スケジュールタスクの指示文だけで、Claude Code が実行時に作るデータは `.gitignore` で除外する。自作のフックと Skill は、プラグイン `yjn279` として公開する。
+
+## Installation
+
+自作のフックと Skill を使うには、Claude Code で次のコマンドを実行する。
+
+```shell
+/plugin marketplace add yjn279/.claude
+/plugin install yjn279@yjn279
+```
+
+名前の対応は次のとおりである。このリポジトリを `~/.claude/` として使う場合、Skill は `yjn279:` を付けずに呼び出す。
+
+| 対象 | 名前 |
+| :-- | :-- |
+| マーケットプレイス | `yjn279` |
+| プラグイン | `yjn279` |
+| インストールするときの指定 | `yjn279@yjn279` |
+| Skill の呼び出し | `/yjn279:<Skill 名>` （例 `/yjn279:shopping` ） |
+
+このリポジトリを `~/.claude/` として使う環境では、インストールしない。Skill とフックはそのまま読み込まれるため、インストールすると同じ Skill が `/shopping` と `/yjn279:shopping` の 2 つになる。
+
+インストールする環境には、次の前提がある。
+
+- フックは `node` （ `20.11` 以降）で動き、PATH にあるログイン済みの `claude` を呼び出す。
+- フックは依頼のたびに `1` 回、応答のたびに最大 `3` 回 Haiku を呼び、利用枠を消費する。Skill `manage` は、サブエージェントの報告のたびに Fable を呼ぶ。
+- フック `auto-resume` は macOS 専用である。
+- Skill のスクリプトは `python3` で動く。Skill ごとに追加で必要なツールは、Cloud 節の表に示す。
 
 ## Structure
 
@@ -8,6 +35,7 @@
 
 ```shell
 .
+├── .claude-plugin/             # プラグイン `yjn279` を配布するマーケットプレイスの定義
 ├── scheduled-tasks/            # Claude のアプリのスケジュールタスクの指示文。タスクごとに `<name>/SKILL.md` を置く
 ├── skills/                     # Skill 群と、このリポジトリで作るプラグイン
 ├── scripts/
@@ -49,6 +77,12 @@ APM_HOME=~/.claude apm install -g --frozen
 
 固定した版は、月次のスケジュールタスク `claude-config-inventory` が範囲の中の最新へ進め、Pull Request にまとめる。手動で進めるときも、このタスクの手順に従う。外部の Skill を足すときは、 `apm.yml` に宣言を、 `.gitignore` に取り込み先の `skills/<name>/` を加え、同じ手順で `apm.lock.yaml` を更新する。
 
+このリポジトリで管理する Skill のうち、プラグインで公開するのは `skills/yjn279/published/` にリンクを置いたものである。公開に加えるには、リポジトリのルートで次のコマンドを実行する。公開する Skill が自身のファイルを指すときは、 `${CLAUDE_SKILL_DIR}` か、Skill のフォルダからの相対パスで書く。
+
+```shell
+ln -s "../../<Skill 名>" "skills/yjn279/published/<Skill 名>"
+```
+
 ## Plugins
 
 外部のプラグインは `settings.json` の `enabledPlugins` と `extraKnownMarketplaces` で宣言し、実体は Claude Code がバージョン管理の対象外の `plugins/` へ取得する。apm で取り込まないのは、apm が追跡中の `settings.json` へその PC の絶対パスを書き込み、ほかの環境で使えなくなるためである。
@@ -57,10 +91,10 @@ APM_HOME=~/.claude apm install -g --frozen
 
 | Plugin | 役割 |
 | :-- | :-- |
-| `guardrails` | どの会話でも働くフックをまとめ、作業の進め方と応答の質を保つ |
+| `yjn279` | どの会話でも働くフックで作業の進め方と応答の質を保ち、自作の Skill とあわせて公開する |
 | `idle-compact` | 停止中。有効にすると、最後のターンから `54` 分（プロンプトキャッシュの有効期間 `1` 時間の `90%` ）が過ぎたとき、会話が `10` 万トークン以上あれば圧縮する |
 
-`guardrails` は次のフックを持つ。呼び出しの設定は `skills/guardrails/hooks/hooks.json` にあり、実行ファイルはフックごとのフォルダに置く。
+`yjn279` は次のフックを持つ。呼び出しの設定は `skills/yjn279/hooks/hooks.json` にあり、実行ファイルはフックごとのフォルダに置く。
 
 | フック | 働くとき | 役割 |
 | :-- | :-- | :-- |
@@ -86,7 +120,7 @@ curl -fsSL https://raw.githubusercontent.com/yjn279/.claude/main/scripts/cloud-s
 
 | 対象 | 動かない理由 |
 | :-- | :-- |
-| `guardrails` のうち、 `auto-resume` | macOS の `caffeinate` を使い、解除の時刻まで動き続ける PC が要る |
+| `yjn279` のフックのうち、 `auto-resume` | macOS の `caffeinate` を使い、解除の時刻まで動き続ける PC が要る |
 | `scheduled-tasks/` | 実行の予定は手元の Claude のアプリが持ち、手元の PC のフォルダを読み書きする |
 | `git-flow` のうち、 `gh pr` ・ `gh issue` とリモートのブランチの削除 | クラウドの GitHub 接続が許さない。Pull Request の作成とマージは `gh api` でできる |
 | `imagegen` | ログイン済みの Codex CLI が要る |
@@ -98,14 +132,15 @@ curl -fsSL https://raw.githubusercontent.com/yjn279/.claude/main/scripts/cloud-s
 
 `/trinity:run` は実行するプロジェクトのルートに `.trinity/<run>/` を作り、worktree とログをそこへ置き、`~/.claude/` 配下には実行時の成果物を作らない。
 
-`guardrails` の `auto-resume` は、判定と再開の記録を `~/.claude/resume-logs/` に、会話ごとの再開の状態を `~/.claude/auto-resume/` に置く。いずれもバージョン管理しない。
+フック `auto-resume` は、判定と再開の記録を `~/.claude/resume-logs/` に、会話ごとの再開の状態を `~/.claude/auto-resume/` に置く。いずれもバージョン管理しない。
 
-`skills/estimate/` は、見積もりと実時間の記録を `~/.claude/estimates.jsonl` に追記する。バージョン管理しない。
+Skill `estimate` は、見積もりと実時間の記録を `~/.claude/estimates.jsonl` に追記する。バージョン管理しない。
 
 ## References
 
 - Claude Code: Explore the .claude directory — https://code.claude.com/docs/en/claude-directory
 - Claude Code: Create plugins — https://code.claude.com/docs/en/plugins.md
+- Claude Code: Host a plugin marketplace — https://code.claude.com/docs/en/plugins/host-marketplace.md
 - Claude Code: Configure cloud environments — https://code.claude.com/docs/en/cloud-environments.md
 - Claude Code: Sub agents — https://code.claude.com/docs/en/sub-agents
 - apm: Personal setup — https://microsoft.github.io/apm/consumer/personal-setup/

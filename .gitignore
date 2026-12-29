@@ -4,6 +4,7 @@
 /*
 
 !/.gitignore
+!/.claude-plugin/
 !/CLAUDE.md
 !/README.md
 !/apm.lock.yaml
