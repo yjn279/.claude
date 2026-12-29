@@ -66,7 +66,7 @@ curl -fsSL https://raw.githubusercontent.com/yjn279/.claude/main/scripts/cloud-s
 | `scheduled-tasks/` | 実行の予定は手元の Claude のアプリが持ち、手元の PC のフォルダを読み書きする |
 | `yjn279:git-flow` のうち、 `gh pr` ・ `gh issue` とリモートのブランチの削除 | クラウドの GitHub 接続が許さない。Pull Request の作成とマージは `gh api` でできる |
 | `yjn279:imagegen` | ログイン済みの Codex CLI が要る |
-| `yjn279:ai-usage-report` | 手元の PC にたまった利用ログと Grok CLI が要る |
+| `yjn279:ai-usage-report` | 手元の PC にたまった利用ログが要る |
 | `yjn279:estimate` のうち、実績からの時間の換算 | 実績の記録 `~/.claude/estimates.jsonl` が手元の PC にしか無い |
 | ブラウザの操作と、 `yjn279:shopping` の画像の縮小 | Ego Lite と、macOS の `sips` が要る |
 
