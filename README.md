@@ -33,7 +33,7 @@ claude plugin update yjn279@yjn279
 
 ## Skills
 
-外部で配布されている Skill は、apm（Microsoft の Agent Package Manager）で `skills/` へ取り込む。対象は、AI が書いたような英語の文章を書き手の言葉へ直す `humanizer` （blader/humanizer）である。 `skills/` には Claude のアプリや Orca・Ego などのツールが置く Skill も入り、いずれもバージョン管理しない。
+外部で配布されている Skill は、apm（Microsoft の Agent Package Manager）で `skills/` へ取り込む。対象は、AI が書いたような英語の文章を書き手の言葉へ直す `humanizer` （blader/humanizer）と、図解中心のページを作る `naruhodo` （nobunosuke/naruhodo）である。 `naruhodo` は、 `/naruhodo` のように名前を出して頼んだときだけ働く。 `skills/` には Claude のアプリや Orca・Ego などのツールが置く Skill も入り、いずれもバージョン管理しない。
 
 外部の Skill は `apm.yml` に版の範囲で宣言し、 `apm.lock.yaml` がコミットと中身のハッシュで 1 つの版に固定する。固定した版は次のコマンドで取り込む。2 行目は、最初に clone したときと、 `apm.lock.yaml` が変わったときに実行する。
 
