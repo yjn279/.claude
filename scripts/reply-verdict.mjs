@@ -56,7 +56,6 @@ export function replyVerdict(role, maxMessages, isValid, stopWhen) {
       input: `${userMessages.map((m) => `<user_message>\n${m}\n</user_message>`).join("\n")}\n<reply>\n${input.last_assistant_message}\n</reply>`,
       encoding: "utf8",
       timeout: 50_000,
-      env: { ...process.env, CLAUDE_CODE_DISABLE_ADVISOR_TOOL: "1" },
     },
   );
   // claude は失敗の理由を標準出力へ書くことがあるため、標準エラーとあわせて伝える。

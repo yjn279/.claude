@@ -56,8 +56,6 @@ const asked = spawnSync(
   {
     input: material,
     encoding: "utf8",
-    // 助言役を無効にする。有効なままだと「作業を進めよ」と促され、外から問う役割が崩れる。
-    env: { ...process.env, CLAUDE_CODE_DISABLE_ADVISOR_TOOL: "1" },
   },
 );
 
