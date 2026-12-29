@@ -19,7 +19,7 @@
 │   ├── keep-working/           # 承認待ち・相談・早合点で止まった応答を見つけて作業へ戻すフックの実行ファイル
 │   ├── language-drift/         # 応答の言語のずれを見つけて言い直させるフックの実行ファイル
 │   ├── report-gaps/            # 報告に欠けた前提・結論を見つけて言い直させるフックの実行ファイル
-│   ├── cloud-setup.sh          # クラウドのセッションに、手元と同じ `~/.claude/` を用意するスクリプト
+│   ├── cloud-setup.sh          # 手元の `~/.claude/` をクラウドのセッションで再現するスクリプト
 │   └── reply-verdict.mjs       # language-drift・report-gaps・keep-working が使う、応答への判定を Haiku から受け取る処理
 ├── CLAUDE.md                   # すべてのプロジェクトに共通する指示
 ├── settings.json               # フック・権限・利用するプラグインの宣言
@@ -65,15 +65,17 @@ curl -fsSL https://raw.githubusercontent.com/yjn279/.claude/main/scripts/cloud-s
 
 途中で失敗すると Setup script もエラーで終わり、セッションが起動しないことがある。成功した結果は約 `2` 日キャッシュされるため、 `main` の変更が新しいセッションに届くまで最大で約 `2` 日かかる。すぐに反映するには、登録した内容にコメントを足すなどして保存し直す。
 
-次のものは、このリポジトリの外にあるものに頼るため、クラウドでは動かない。
+次のものは、手元の PC やほかのサービスに頼るため、クラウドでは動かない。
 
-| 対象 | 足りないもの |
+| 対象 | 動かない理由 |
 | :-- | :-- |
-| `scripts/auto-resume/` | macOS の `caffeinate` と、解除の時刻まで動き続ける PC |
-| `scheduled-tasks/` | 実行の予定を持つ Claude のアプリと、手元の PC にあるフォルダ |
-| `imagegen` | ログイン済みの Codex CLI |
-| `ai-usage-report` | 手元の PC にたまった利用ログ |
-| `shopping` ・ `spec-tree` のうち、ブラウザでの確認と画像の縮小 | Ego Lite と macOS の `sips` |
+| `scripts/auto-resume/` | macOS の `caffeinate` を使い、解除の時刻まで動き続ける PC が要る |
+| `scheduled-tasks/` | 実行の予定は手元の Claude のアプリが持ち、手元の PC のフォルダを読み書きする |
+| `git-flow` のうち、 `gh pr` ・ `gh issue` とリモートのブランチの削除 | クラウドの GitHub 接続が許さない。Pull Request の作成とマージは `gh api` でできる |
+| `imagegen` | ログイン済みの Codex CLI が要る |
+| `ai-usage-report` | 手元の PC にたまった利用ログと Grok CLI が要る |
+| `estimate` のうち、実績からの時間の換算 | 実績の記録 `~/.claude/estimates.jsonl` が手元の PC にしか無い |
+| ブラウザの操作と、 `shopping` の画像の縮小 | Ego Lite と、macOS の `sips` が要る |
 
 ## Runtime
 

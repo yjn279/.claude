@@ -9,5 +9,5 @@ cp -r "$src/." ~/.claude/
 
 # 宣言したマーケットプレイスとプラグインを取得する。標準入力を閉じるのは、このスクリプト自体が標準入力から渡されるため。
 CLAUDE_CODE_SYNC_PLUGIN_INSTALL=1 claude --setting-sources user -p /usage < /dev/null
-# 上の取得は失敗しても終了コードが 0 になるため、入っていないプラグインがあればここで失敗させる。
+# 上の取得は失敗しても終了コードが 0 になる。プラグインを 1 つずつ入れ、入らないものがあれば失敗させる。
 jq -r '.enabledPlugins | to_entries[] | select(.value).key' ~/.claude/settings.json | xargs -n 1 claude plugin install
