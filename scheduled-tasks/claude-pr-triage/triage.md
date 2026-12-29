@@ -45,6 +45,8 @@ gh pr list --repo <リポジトリ> --state open --limit 1000 --json number,titl
 
 mergeable が MERGEABLE 以外（UNKNOWN・CONFLICTING）の PR も素案は作るが、マージ案にはしない。UNKNOWN は `gh pr view` で取り直し、なお UNKNOWN なら、その状態を素案に書く。
 
+yjn279/.claude に自作の Skill やフックを加える PR はマージ案にせず、yjn279/claude-plugins へ作り直すことを理由に添えたクローズ案にする。
+
 素案には根拠を添え、素案を作った時点の head コミットの SHA を控える。修正の方針は、起動先の `/trinity:run` が設計の確認で問う論点が残らない程度に具体的に書く。PR の文は転記せず自分の言葉で書き、 `--` で始まる語は含めない。
 
 ## Confirmation
