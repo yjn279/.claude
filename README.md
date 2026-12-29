@@ -1,6 +1,6 @@
 # personal `~/.claude/` config
 
-このリポジトリは、そのまま `~/.claude/` の中身として動かす個人設定である。バージョン管理するのは設定・Skill・フックの実行ファイル・スケジュールタスクの指示文だけで、Claude Code が実行時に作るデータは `.gitignore` で除外する。
+このリポジトリは、そのまま `~/.claude/` の中身として動かす個人設定である。バージョン管理するのは設定・Skill・フックなどのスクリプト・スケジュールタスクの指示文だけで、Claude Code が実行時に作るデータは `.gitignore` で除外する。
 
 ## Structure
 
@@ -19,7 +19,7 @@
 │   ├── keep-working/           # 承認待ち・相談・早合点で止まった応答を見つけて作業へ戻すフックの実行ファイル
 │   ├── language-drift/         # 応答の言語のずれを見つけて言い直させるフックの実行ファイル
 │   ├── report-gaps/            # 報告に欠けた前提・結論を見つけて言い直させるフックの実行ファイル
-│   ├── cloud-setup.sh          # クラウドのセッションへ、このリポジトリの指示と Skill を置くスクリプト
+│   ├── cloud-setup.sh          # クラウドのセッションに、手元と同じ `~/.claude/` を用意するスクリプト
 │   └── reply-verdict.mjs       # language-drift・report-gaps・keep-working が使う、応答への判定を Haiku から受け取る処理
 ├── CLAUDE.md                   # すべてのプロジェクトに共通する指示
 ├── settings.json               # フック・権限・利用するプラグインの宣言
@@ -55,7 +55,7 @@
 
 ## Cloud
 
-クラウドで動く Claude Code のセッションは、手元の `~/.claude/` を読まない。クラウド環境の設定にある Setup script（Claude Code の起動前に走るスクリプト）に次の内容を登録すると、 `main` にある `scripts/cloud-setup.sh` が `CLAUDE.md` ・ `skills/` ・ `scripts/` をクラウドの `~/.claude/` へ置く。
+クラウドで動く Claude Code のセッションは、手元の `~/.claude/` を読まない。クラウド環境の設定にある Setup script（Claude Code の起動前に走るスクリプト）に次の内容を登録すると、 `main` にある `scripts/cloud-setup.sh` が、このリポジトリをクラウドの `~/.claude/` へ置き、 `settings.json` で宣言したプラグインを入れる。
 
 ```bash
 #!/bin/bash
@@ -63,7 +63,17 @@ set -o pipefail
 curl -fsSL https://raw.githubusercontent.com/yjn279/.claude/main/scripts/cloud-setup.sh | bash
 ```
 
-取得に失敗したときは Setup script もエラーで終わる。成功した結果は約 2 日キャッシュされるため、 `main` の変更が新しいセッションに届くまで最大で約 2 日かかる。すぐに反映するには、環境の Setup script を書き換えて保存する。
+途中で失敗すると Setup script もエラーで終わり、セッションが起動しないことがある。成功した結果は約 `2` 日キャッシュされるため、 `main` の変更が新しいセッションに届くまで最大で約 `2` 日かかる。すぐに反映するには、登録した内容にコメントを足すなどして保存し直す。
+
+次のものは、このリポジトリの外にあるものに頼るため、クラウドでは動かない。
+
+| 対象 | 足りないもの |
+| :-- | :-- |
+| `scripts/auto-resume/` | macOS の `caffeinate` と、解除の時刻まで動き続ける PC |
+| `scheduled-tasks/` | 実行の予定を持つ Claude のアプリと、手元の PC にあるフォルダ |
+| `imagegen` | ログイン済みの Codex CLI |
+| `ai-usage-report` | 手元の PC にたまった利用ログ |
+| `shopping` ・ `spec-tree` のうち、ブラウザでの確認と画像の縮小 | Ego Lite と macOS の `sips` |
 
 ## Runtime
 
