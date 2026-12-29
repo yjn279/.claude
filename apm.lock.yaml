@@ -1,0 +1,57 @@
+lockfile_version: '4'
+apm_version: 1.0.2
+manifest_targets:
+- claude
+dependencies:
+- repo_url: blader/humanizer
+  name: humanizer
+  host: github.com
+  resolved_commit: 772ddef05eaca885ea74a24eb3ff56c96a200a3b
+  resolved_ref: v5.0.2
+  version: 5.0.2
+  virtual_path: skills/humanizer
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .claude/skills/humanizer
+  - .claude/skills/humanizer/LICENSE
+  - .claude/skills/humanizer/SKILL.md
+  deployed_file_hashes:
+    .claude/skills/humanizer/LICENSE: sha256:4ac4810254ab36d45419141aeb8e69bf50652cfafe5b2dab947d06d44e5cbf96
+    .claude/skills/humanizer/SKILL.md: sha256:c9eeeb780531b412312b4649be974920306daa8676568e1be7ba7fddf33cb5d5
+  content_hash: sha256:55349b049bac33b466a021a7e721bee3c67f6c9a4382381584885e3dc0e9506b
+  constraint: '>=5.0.0'
+  resolved_tag: v5.0.2
+  resolved_at: '2026-12-29T03:48:12+00:00'
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:4ac4810254ab36d45419141aeb8e69bf50652cfafe5b2dab947d06d44e5cbf96
+deployments:
+- kind: project-relative
+  target: claude
+  value: .claude/skills/humanizer
+  runtime: null
+  scope: user
+  owners:
+  - blader/humanizer/skills/humanizer
+  active_owner: blader/humanizer/skills/humanizer
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/humanizer/LICENSE
+  runtime: null
+  scope: user
+  owners:
+  - blader/humanizer/skills/humanizer
+  active_owner: blader/humanizer/skills/humanizer
+  content_hash: sha256:4ac4810254ab36d45419141aeb8e69bf50652cfafe5b2dab947d06d44e5cbf96
+- kind: project-relative
+  target: claude
+  value: .claude/skills/humanizer/SKILL.md
+  runtime: null
+  scope: user
+  owners:
+  - blader/humanizer/skills/humanizer
+  active_owner: blader/humanizer/skills/humanizer
+  content_hash: sha256:c9eeeb780531b412312b4649be974920306daa8676568e1be7ba7fddf33cb5d5

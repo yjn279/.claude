@@ -6,7 +6,7 @@ hooks:
     - matcher: "Agent"
       hooks:
         - type: command
-          command: "\"$HOME/.claude/scripts/fable-advice/advise.mjs\""
+          command: "\"${CLAUDE_PLUGIN_ROOT}/advise.mjs\""
           timeout: 120
 ---
 

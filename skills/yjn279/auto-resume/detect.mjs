@@ -119,6 +119,8 @@ function decide(payload) {
   const { session_id: sessionId, cwd, transcript_path: transcript, last_assistant_message: text } = payload;
   if (!sessionId || !cwd || !transcript || !text) return `入力が足りない: ${JSON.stringify(payload)}`;
   if (!LIMIT_RE.test(text)) return `${sessionId}: 上限の文面ではない`;
+  // 再開は macOS の caffeinate を使う。
+  if (process.platform !== "darwin") return `${sessionId}: macOS ではないため再開しない`;
 
   const now = new Date();
   const epoch = resetEpoch(text, now);

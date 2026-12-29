@@ -1,0 +1,7 @@
+{
+  "name": "yjn279",
+  "description": "Hooks that delegate work to subagents, send flawed or premature replies back for correction, and resume conversations stopped by a usage limit, plus skills for estimating, Git workflow, writing, shopping research, and more.",
+  "author": {
+    "name": "yjn279"
+  }
+}

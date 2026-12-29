@@ -3,15 +3,19 @@
 # Ignore everything by default, then allow only the version-controlled config.
 /*
 
-!/.github/
 !/.gitignore
-!/.gitmodules
+!/.claude-plugin/
 !/CLAUDE.md
 !/README.md
+!/apm.lock.yaml
+!/apm.yml
 !/scheduled-tasks/
 !/scripts/
 !/settings.json
 !/skills/
+
+# Skills that apm installs from apm.yml are not version-controlled.
+/skills/humanizer/
 
 # Skills that other tools place and update here are not version-controlled.
 /skills/synced/

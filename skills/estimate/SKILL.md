@@ -5,7 +5,7 @@ description: Estimate work in relative points, record actual elapsed time, and c
 
 # Estimate
 
-作業を相対ポイントで見積もり、実時間を記録し、たまった実績から現実の時間へ換算する。スクリプトは `~/.claude/skills/estimate/estimate.py` にあり、標準ライブラリだけで動く。記録は `~/.claude/estimates.jsonl` に追記され、バージョン管理しない。
+作業を相対ポイントで見積もり、実時間を記録し、たまった実績から現実の時間へ換算する。スクリプトはこの Skill のフォルダの `estimate.py` で、標準ライブラリだけで動く。記録は `~/.claude/estimates.jsonl` に追記され、バージョン管理しない。
 
 ポイントは `1` ・ `2` ・ `3` ・ `5` ・ `8` ・ `13` のいずれかで付ける。実時間は考えず、次の基準タスクとの相対的な大きさだけで決める。 `13` を超えると思うタスクは、分けてから見積もる。
 
@@ -25,23 +25,23 @@ description: Estimate work in relative points, record actual elapsed time, and c
 
 1. **着手前に見積もる。** 基準と比べてポイントを決め、着手を記録する。標準出力に ID が出るので控える。プロジェクト名はリポジトリ名とし、リポジトリの外の作業では作業ディレクトリ名とする。実行者は `self` ・ `subagent` ・ `human` のいずれかで、自分で行うなら `self` 、サブエージェントへ任せるなら `subagent` 、人へ任せるなら `human` とする。
    ```
-   python3 ~/.claude/skills/estimate/estimate.py start --task "<タスク名>" --project "<プロジェクト名>" --points <ポイント> --actor self
+   python3 "${CLAUDE_SKILL_DIR}/estimate.py" start --task "<タスク名>" --project "<プロジェクト名>" --points <ポイント> --actor self
    ```
 2. **予想の時間を示す。** ポイントを実績から分へ換算し、ユーザーへ予想として伝える。中央値と 85 パーセンタイルが出る。実績がなくエラー終了したときは、そのエラーをそのまま伝え、作業は続ける。
    ```
-   python3 ~/.claude/skills/estimate/estimate.py forecast <ポイント>
+   python3 "${CLAUDE_SKILL_DIR}/estimate.py" forecast <ポイント>
    ```
 3. **完了を記録する。** 待ち時間も含めた実時間（分）が出る。
    ```
-   python3 ~/.claude/skills/estimate/estimate.py finish <ID>
+   python3 "${CLAUDE_SKILL_DIR}/estimate.py" finish <ID>
    ```
 4. **セッションをまたいだタスクは、一覧から ID を探す。** 完了も取り消しもしていないタスクが、 ID ・タスク名・プロジェクト名・ポイント・実行者・着手時刻の順にタブ区切りで出る。該当がなければ何も出ない。見つけた ID で手順 3 の `finish` を行う。
    ```
-   python3 ~/.claude/skills/estimate/estimate.py open
+   python3 "${CLAUDE_SKILL_DIR}/estimate.py" open
    ```
 5. **やめたタスクは取り消す。** 取り消したタスクは換算に使われない。
    ```
-   python3 ~/.claude/skills/estimate/estimate.py cancel <ID>
+   python3 "${CLAUDE_SKILL_DIR}/estimate.py" cancel <ID>
    ```
 
 ## Record
