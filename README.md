@@ -74,7 +74,7 @@ HOME="$(mktemp -d)" APM_HOME="$PWD" apm update -g --yes
 
 ## Cloud
 
-クラウドで動く Claude Code のセッションは、手元の `~/.claude/` を読まない。クラウド環境の設定にある Setup script（Claude Code の起動前に走るスクリプト）に次の内容を登録すると、 `main` にある `scripts/cloud-setup.sh` が、このリポジトリをクラウドの `~/.claude/` へ置き、 `settings.json` で宣言したプラグインを入れる。
+クラウドで動く Claude Code のセッションは、手元の `~/.claude/` を読まない。クラウド環境の設定にある Setup script（Claude Code の起動前に走るスクリプト）に次の内容を登録すると、 `main` にある `scripts/cloud-setup.sh` が、このリポジトリをクラウドの `~/.claude/` へ置き、 `apm.lock.yaml` で固定した外部の Skill と、 `settings.json` で宣言したプラグインを入れる。
 
 ```bash
 #!/bin/bash
