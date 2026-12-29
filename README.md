@@ -1,6 +1,6 @@
 # personal `~/.claude/` config
 
-このリポジトリは、そのまま `~/.claude/` の中身として動かす個人設定である。バージョン管理するのは設定・Skill・フックの実行ファイル・スケジュールタスクの指示文だけで、Claude Code が実行時に作るデータは `.gitignore` で除外する。
+このリポジトリは、そのまま `~/.claude/` の中身として動かす個人設定である。バージョン管理するのは設定・Skill・フックなどのスクリプト・スケジュールタスクの指示文だけで、Claude Code が実行時に作るデータは `.gitignore` で除外する。
 
 ## Structure
 
@@ -19,6 +19,7 @@
 │   ├── keep-working/           # 承認待ち・相談・早合点で止まった応答を見つけて作業へ戻すフックの実行ファイル
 │   ├── language-drift/         # 応答の言語のずれを見つけて言い直させるフックの実行ファイル
 │   ├── report-gaps/            # 報告に欠けた前提・結論を見つけて言い直させるフックの実行ファイル
+│   ├── cloud-setup.sh          # 手元の `~/.claude/` をクラウドのセッションで再現するスクリプト
 │   └── reply-verdict.mjs       # language-drift・report-gaps・keep-working が使う、応答への判定を Haiku から受け取る処理
 ├── apm.yml                     # 外部から取り込む Skill と、その版の宣言
 ├── CLAUDE.md                   # すべてのプロジェクトに共通する指示
@@ -61,6 +62,30 @@ apm が書き出す `apm.lock.yaml` はバージョン管理しない。Dependab
 | :-- | :-- |
 | `idle-compact` | 停止中。有効にすると、最後のターンから `54` 分（プロンプトキャッシュの有効期間 `1` 時間の `90%` ）が過ぎたとき、会話が `10` 万トークン以上あれば圧縮する |
 
+## Cloud
+
+クラウドで動く Claude Code のセッションは、手元の `~/.claude/` を読まない。クラウド環境の設定にある Setup script（Claude Code の起動前に走るスクリプト）に次の内容を登録すると、 `main` にある `scripts/cloud-setup.sh` が、このリポジトリをクラウドの `~/.claude/` へ置き、 `settings.json` で宣言したプラグインを入れる。
+
+```bash
+#!/bin/bash
+set -o pipefail
+curl -fsSL https://raw.githubusercontent.com/yjn279/.claude/main/scripts/cloud-setup.sh | bash
+```
+
+途中で失敗すると Setup script もエラーで終わり、セッションが起動しないことがある。成功した結果は約 `2` 日キャッシュされるため、 `main` の変更が新しいセッションに届くまで最大で約 `2` 日かかる。すぐに反映するには、登録した内容にコメントを足すなどして保存し直す。
+
+次のものは、手元の PC やほかのサービスに頼るため、クラウドでは動かない。
+
+| 対象 | 動かない理由 |
+| :-- | :-- |
+| `scripts/auto-resume/` | macOS の `caffeinate` を使い、解除の時刻まで動き続ける PC が要る |
+| `scheduled-tasks/` | 実行の予定は手元の Claude のアプリが持ち、手元の PC のフォルダを読み書きする |
+| `git-flow` のうち、 `gh pr` ・ `gh issue` とリモートのブランチの削除 | クラウドの GitHub 接続が許さない。Pull Request の作成とマージは `gh api` でできる |
+| `imagegen` | ログイン済みの Codex CLI が要る |
+| `ai-usage-report` | 手元の PC にたまった利用ログと Grok CLI が要る |
+| `estimate` のうち、実績からの時間の換算 | 実績の記録 `~/.claude/estimates.jsonl` が手元の PC にしか無い |
+| ブラウザの操作と、 `shopping` の画像の縮小 | Ego Lite と、macOS の `sips` が要る |
+
 ## Runtime
 
 `/trinity:run` は実行するプロジェクトのルートに `.trinity/<run>/` を作り、worktree とログをそこへ置き、`~/.claude/` 配下には実行時の成果物を作らない。
@@ -73,5 +98,6 @@ apm が書き出す `apm.lock.yaml` はバージョン管理しない。Dependab
 
 - Claude Code: Explore the .claude directory — https://code.claude.com/docs/en/claude-directory
 - Claude Code: Create plugins — https://code.claude.com/docs/en/plugins.md
+- Claude Code: Configure cloud environments — https://code.claude.com/docs/en/cloud-environments.md
 - Claude Code: Sub agents — https://code.claude.com/docs/en/sub-agents
 - apm: Personal setup — https://microsoft.github.io/apm/consumer/personal-setup/
