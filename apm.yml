@@ -4,4 +4,4 @@ targets:
   - claude
 dependencies:
   apm:
-    - blader/humanizer/skills/humanizer#v5.0.2
+    - blader/humanizer/skills/humanizer#>=5.0.0

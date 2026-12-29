@@ -8,8 +8,6 @@
 
 ```shell
 .
-├── .github/
-│   └── dependabot.yml          # apm.yml に書いた Skill の更新 Pull Request を毎週立てる
 ├── scheduled-tasks/            # Claude のアプリのスケジュールタスクの指示文。タスクごとに `<name>/SKILL.md` を置く
 ├── skills/                     # Skill 群と、このリポジトリで作るプラグイン
 ├── scripts/
@@ -21,7 +19,8 @@
 │   ├── report-gaps/            # 報告に欠けた前提・結論を見つけて言い直させるフックの実行ファイル
 │   ├── cloud-setup.sh          # 手元の `~/.claude/` をクラウドのセッションで再現するスクリプト
 │   └── reply-verdict.mjs       # language-drift・report-gaps・keep-working が使う、応答への判定を Haiku から受け取る処理
-├── apm.yml                     # 外部から取り込む Skill と、その版の宣言
+├── apm.lock.yaml               # 外部から取り込む Skill の、固定した版と中身のハッシュ
+├── apm.yml                     # 外部から取り込む Skill と、その版の範囲の宣言
 ├── CLAUDE.md                   # すべてのプロジェクトに共通する指示
 ├── settings.json               # フック・権限・利用するプラグインの宣言
 └── README.md
@@ -44,13 +43,20 @@
 | `shopping` | このリポジトリ | 買うものを調べ、商品カードを並べた1枚のページにして公開する |
 | `spec-tree` | このリポジトリ | リポジトリの要求から実装までを、文で書いた1枚のツリーに書き出す |
 
-外部の Skill は次のコマンドで取り込む。最初に clone したときと、 `apm.yml` が変わったときに実行する。 `APM_HOME` は、apm が `apm.yml` を読む場所をこのリポジトリに定める。
+取り込む版は `apm.lock.yaml` にコミットと中身のハッシュで固定する。次のコマンドで apm を入れ、固定した版を取り込む。2 行目は、最初に clone したときと、 `apm.lock.yaml` が変わったときに実行する。
 
 ```shell
-APM_HOME=~/.claude apm install -g
+brew install apm
+APM_HOME=~/.claude apm install -g --frozen
 ```
 
-apm が書き出す `apm.lock.yaml` はバージョン管理しない。Dependabot が更新するロックファイルは `-g` で取り込んだ結果と一致せず、取り込むたびに書き換わるためである。
+`APM_HOME` は、apm が `apm.yml` を読む場所をこのリポジトリに定める。 `--frozen` は、 `apm.lock.yaml` と食い違うときに、版を選び直さずに失敗させる。
+
+`apm.yml` には版の範囲を書く。範囲の中の最新の版へは、月次のスケジュールタスク `claude-config-inventory` が `apm.lock.yaml` を進め、Pull Request にまとめる。手動で進めるときは、作業用の worktree のルートで次のコマンドを実行し、 `apm.lock.yaml` をコミットする。 `HOME` を一時ディレクトリにするのは、apm が Skill の実体をホームの `.claude/skills/` へ書くためである。
+
+```shell
+HOME="$(mktemp -d)" APM_HOME="$PWD" apm update -g --yes
+```
 
 ## Plugins
 
