@@ -7,14 +7,13 @@
     "claude-md-management@claude-plugins-official": true,
     "feature-dev@claude-plugins-official": true,
     "security-guidance@claude-plugins-official": true,
-    "trinity@trinity": true
+    "trinity@yjn279": true
   },
   "extraKnownMarketplaces": {
-    "trinity": {
+    "yjn279": {
       "source": {
         "source": "github",
-        "repo": "yjn279/trinity",
-        "ref": "main"
+        "repo": "yjn279/.claude"
       }
     }
   },

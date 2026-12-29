@@ -4,30 +4,29 @@
 
 ## Installation
 
-自作のフックと Skill を使うには、Claude Code で次のコマンドを実行する。
+マーケットプレイス `yjn279` は、次の 2 つのプラグインを配布する。片方だけでも、両方でも使える。
+
+| プラグイン | 中身のリポジトリ | インストールするときの指定 | 呼び出し |
+| :-- | :-- | :-- | :-- |
+| `yjn279` | yjn279/.claude（このリポジトリ） | `yjn279@yjn279` | `/yjn279:<Skill 名>` （例 `/yjn279:shopping` ） |
+| `trinity` | yjn279/trinity | `trinity@yjn279` | `/trinity:run` など |
+
+使いたいプラグインの行をシェルで実行する。
 
 ```shell
-/plugin marketplace add yjn279/.claude
-/plugin install yjn279@yjn279
+claude plugin install yjn279 --marketplace yjn279/.claude
+claude plugin install trinity --marketplace yjn279/.claude
 ```
 
-名前の対応は次のとおりである。このリポジトリを `~/.claude/` として使う場合、Skill は `yjn279:` を付けずに呼び出す。
+このリポジトリを `~/.claude/` として使う環境では、 `yjn279@yjn279` をインストールしない。Skill とフックはそのまま読み込まれ、Skill は `yjn279:` を付けずに呼び出すためで、インストールすると同じ Skill が `/shopping` と `/yjn279:shopping` の 2 つになる。 `trinity` は `settings.json` の宣言で入る。
 
-| 対象 | 名前 |
-| :-- | :-- |
-| マーケットプレイス | `yjn279` |
-| プラグイン | `yjn279` |
-| インストールするときの指定 | `yjn279@yjn279` |
-| Skill の呼び出し | `/yjn279:<Skill 名>` （例 `/yjn279:shopping` ） |
-
-このリポジトリを `~/.claude/` として使う環境では、インストールしない。Skill とフックはそのまま読み込まれるため、インストールすると同じ Skill が `/shopping` と `/yjn279:shopping` の 2 つになる。
-
-インストールする環境には、次の前提がある。
+プラグイン `yjn279` には、次の前提がある。
 
 - フックは `node` （ `20.11` 以降）で動き、PATH にあるログイン済みの `claude` を呼び出す。
 - フックは依頼のたびに `1` 回、応答のたびに最大 `3` 回 Haiku を呼び、利用枠を消費する。Skill `manage` は、サブエージェントの報告のたびに Fable を呼ぶ。
 - フック `auto-resume` は macOS 専用である。
-- Skill のスクリプトは `python3` で動く。Skill ごとに追加で必要なツールは、Cloud 節の表に示す。
+- Skill のスクリプトは `python3` で動く。
+- Skill `git-flow` はログイン済みの `gh` 、 `imagegen` はログイン済みの Codex CLI、 `ai-usage-report` は Grok CLI を使う。 `shopping` は Ego Lite で商品ページを開き、macOS の `sips` で画像を縮小する。
 
 ## Structure
 
@@ -35,7 +34,7 @@
 
 ```shell
 .
-├── .claude-plugin/             # プラグイン `yjn279` を配布するマーケットプレイスの定義
+├── .claude-plugin/             # プラグイン `yjn279` と `trinity` を配布するマーケットプレイス `yjn279` の定義
 ├── scheduled-tasks/            # Claude のアプリのスケジュールタスクの指示文。タスクごとに `<name>/SKILL.md` を置く
 ├── skills/                     # Skill 群と、このリポジトリで作るプラグイン
 ├── scripts/
@@ -85,7 +84,7 @@ ln -s "../../<Skill 名>" "skills/yjn279/published/<Skill 名>"
 
 ## Plugins
 
-外部のプラグインは `settings.json` の `enabledPlugins` と `extraKnownMarketplaces` で宣言し、実体は Claude Code がバージョン管理の対象外の `plugins/` へ取得する。apm で取り込まないのは、apm が追跡中の `settings.json` へその PC の絶対パスを書き込み、ほかの環境で使えなくなるためである。
+外部のプラグインは `settings.json` の `enabledPlugins` と `extraKnownMarketplaces` で宣言し、実体は Claude Code がバージョン管理の対象外の `plugins/` へ取得する。apm で取り込まないのは、apm が追跡中の `settings.json` へその PC の絶対パスを書き込み、ほかの環境で使えなくなるためである。 `trinity` もその 1 つで、このリポジトリのマーケットプレイス `yjn279` から取得する。
 
 このリポジトリで作るプラグインは `skills/<name>/` に `.claude-plugin/` を置いて管理する。Claude Code はこれを `settings.json` での宣言なしに読み込む。
 
