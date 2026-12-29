@@ -19,6 +19,7 @@
 │   ├── keep-working/           # 承認待ち・相談・早合点で止まった応答を見つけて作業へ戻すフックの実行ファイル
 │   ├── language-drift/         # 応答の言語のずれを見つけて言い直させるフックの実行ファイル
 │   ├── report-gaps/            # 報告に欠けた前提・結論を見つけて言い直させるフックの実行ファイル
+│   ├── cloud-setup.sh          # クラウドのセッションへ、このリポジトリの指示と Skill を置くスクリプト
 │   └── reply-verdict.mjs       # language-drift・report-gaps・keep-working が使う、応答への判定を Haiku から受け取る処理
 ├── CLAUDE.md                   # すべてのプロジェクトに共通する指示
 ├── settings.json               # フック・権限・利用するプラグインの宣言
@@ -52,6 +53,18 @@
 | :-- | :-- |
 | `idle-compact` | 停止中。有効にすると、最後のターンから `54` 分（プロンプトキャッシュの有効期間 `1` 時間の `90%` ）が過ぎたとき、会話が `10` 万トークン以上あれば圧縮する |
 
+## Cloud
+
+クラウドで動く Claude Code のセッションは、手元の `~/.claude/` を読まない。クラウド環境の設定にある Setup script（Claude Code の起動前に走るスクリプト）に次の内容を登録すると、 `main` にある `scripts/cloud-setup.sh` が `CLAUDE.md` ・ `skills/` ・ `scripts/` をクラウドの `~/.claude/` へ置く。
+
+```bash
+#!/bin/bash
+set -o pipefail
+curl -fsSL https://raw.githubusercontent.com/yjn279/.claude/main/scripts/cloud-setup.sh | bash
+```
+
+取得に失敗したときは Setup script もエラーで終わる。成功した結果は約 2 日キャッシュされるため、 `main` の変更が新しいセッションに届くまで最大で約 2 日かかる。すぐに反映するには、環境の Setup script を書き換えて保存する。
+
 ## Runtime
 
 `/trinity:run` は実行するプロジェクトのルートに `.trinity/<run>/` を作り、worktree とログをそこへ置き、`~/.claude/` 配下には実行時の成果物を作らない。
@@ -64,4 +77,5 @@
 
 - Claude Code: Explore the .claude directory — https://code.claude.com/docs/en/claude-directory
 - Claude Code: Create plugins — https://code.claude.com/docs/en/plugins.md
+- Claude Code: Configure cloud environments — https://code.claude.com/docs/en/cloud-environments.md
 - Claude Code: Sub agents — https://code.claude.com/docs/en/sub-agents
