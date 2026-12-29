@@ -5,7 +5,7 @@ description: Claude・Codex・Grok の実行日の前日までの 7 暦日の利
 
 # AI Usage Report
 
-Claude・Codex・Grok の使用量を、実行日の前日までの 7 暦日（日付の区切りは Asia/Tokyo）で集計し、HTML と JSON を書く。スクリプトは `~/.claude/skills/ai-usage-report/` にあり、標準ライブラリだけで動く。
+Claude・Codex・Grok の使用量を、実行日の前日までの 7 暦日（日付の区切りは Asia/Tokyo）で集計し、HTML と JSON を書く。スクリプトはこの Skill のフォルダにあり、標準ライブラリだけで動く。
 
 出力（`<今日>` は `TZ=Asia/Tokyo date +%F` で求める `YYYY-MM-DD`）：
 
@@ -29,12 +29,12 @@ Claude・Codex・Grok の使用量を、実行日の前日までの 7 暦日（�
    - `get_usage` を呼べない手動実行では、この手順を飛ばしてよい。②で `--claude-usage` を付けず、レポートには Claude の利用枠が「取得できず」と出る。
 2. **集計する。**
    ```
-   python3 ~/.claude/skills/ai-usage-report/collect.py --claude-usage ~/.claude/usage-data/ai-usage/claude-usage-<今日>.json
+   python3 "${CLAUDE_SKILL_DIR}/collect.py" --claude-usage ~/.claude/usage-data/ai-usage/claude-usage-<今日>.json
    ```
    ①を飛ばしたときは `--claude-usage` を付けない。標準出力に JSON のパスが出る。
 3. **HTML を書く。** ②が出力した JSON のパスを渡す。
    ```
-   python3 ~/.claude/skills/ai-usage-report/render.py ~/.claude/usage-data/ai-usage/<今日>.json
+   python3 "${CLAUDE_SKILL_DIR}/render.py" ~/.claude/usage-data/ai-usage/<今日>.json
    ```
    標準出力に HTML のパスが出る。
 4. **HTML ができたことを確かめる。** `~/.claude/usage-data/ai-usage/<今日>.html` が存在することを確認する。
