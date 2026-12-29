@@ -5,13 +5,16 @@
 
 !/.github/
 !/.gitignore
-!/.gitmodules
 !/CLAUDE.md
 !/README.md
+!/apm.yml
 !/scheduled-tasks/
 !/scripts/
 !/settings.json
 !/skills/
+
+# Skills that apm installs from apm.yml are not version-controlled.
+/skills/humanizer/
 
 # Skills that other tools place and update here are not version-controlled.
 /skills/synced/

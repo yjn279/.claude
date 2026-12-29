@@ -1,6 +1,6 @@
 version: 2
 updates:
-  - package-ecosystem: gitsubmodule
+  - package-ecosystem: apm
     directory: "/"
     schedule:
       interval: weekly
@@ -8,4 +8,4 @@ updates:
       prefix: chore
     labels:
       - dependencies
-      - submodule
+      - apm

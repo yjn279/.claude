@@ -1,0 +1,7 @@
+name: dot-claude
+version: 1.0.0
+targets:
+  - claude
+dependencies:
+  apm:
+    - blader/humanizer/skills/humanizer#v5.0.2

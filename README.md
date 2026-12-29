@@ -9,7 +9,7 @@
 ```shell
 .
 ├── .github/
-│   └── dependabot.yml          # サブモジュールの更新 Pull Request を毎週立てる
+│   └── dependabot.yml          # apm.yml に書いた Skill の更新 Pull Request を毎週立てる
 ├── scheduled-tasks/            # Claude のアプリのスケジュールタスクの指示文。タスクごとに `<name>/SKILL.md` を置く
 ├── skills/                     # Skill 群と、このリポジトリで作るプラグイン
 ├── scripts/
@@ -20,6 +20,7 @@
 │   ├── language-drift/         # 応答の言語のずれを見つけて言い直させるフックの実行ファイル
 │   ├── report-gaps/            # 報告に欠けた前提・結論を見つけて言い直させるフックの実行ファイル
 │   └── reply-verdict.mjs       # language-drift・report-gaps・keep-working が使う、応答への判定を Haiku から受け取る処理
+├── apm.yml                     # 外部から取り込む Skill と、その版の宣言
 ├── CLAUDE.md                   # すべてのプロジェクトに共通する指示
 ├── settings.json               # フック・権限・利用するプラグインの宣言
 └── README.md
@@ -27,7 +28,7 @@
 
 ## Skills
 
-`skills/` の各ディレクトリは、1 つの Skill か、このリポジトリで作るプラグインに対応する。プラグインは Plugins 節で扱う。外部で配布されている Skill はサブモジュールとして取り込み、それ以外はこのリポジトリで直接管理する。Claude のアプリや Orca・Ego などのツールが自分で配置して更新する Skill は `.gitignore` で除外し、バージョン管理しない。
+`skills/` の各ディレクトリは、1 つの Skill か、このリポジトリで作るプラグインに対応する。プラグインは Plugins 節で扱う。外部で配布されている Skill は `apm.yml` に宣言し、apm（Microsoft の Agent Package Manager）で `skills/` へ取り込む。取り込んだ実体はバージョン管理しない。それ以外の Skill はこのリポジトリで直接管理する。Claude のアプリや Orca・Ego などのツールが自分で配置して更新する Skill は `.gitignore` で除外し、バージョン管理しない。
 
 | Skill | 取得元 | 役割 |
 | :-- | :-- | :-- |
@@ -41,6 +42,14 @@
 | `product-management` | このリポジトリ | 価値提供の指標と、作らずに済ませる判断 |
 | `shopping` | このリポジトリ | 買うものを調べ、商品カードを並べた1枚のページにして公開する |
 | `spec-tree` | このリポジトリ | リポジトリの要求から実装までを、文で書いた1枚のツリーに書き出す |
+
+外部の Skill は次のコマンドで取り込む。最初に clone したときと、 `apm.yml` が変わったときに実行する。 `APM_HOME` は、apm が `apm.yml` を読む場所をこのリポジトリに定める。
+
+```shell
+APM_HOME=~/.claude apm install -g
+```
+
+apm が書き出す `apm.lock.yaml` はバージョン管理しない。Dependabot が更新するロックファイルは `-g` で取り込んだ結果と一致せず、取り込むたびに書き換わるためである。
 
 ## Plugins
 
@@ -65,3 +74,4 @@
 - Claude Code: Explore the .claude directory — https://code.claude.com/docs/en/claude-directory
 - Claude Code: Create plugins — https://code.claude.com/docs/en/plugins.md
 - Claude Code: Sub agents — https://code.claude.com/docs/en/sub-agents
+- apm: Personal setup — https://microsoft.github.io/apm/consumer/personal-setup/
