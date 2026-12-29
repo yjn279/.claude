@@ -15,7 +15,7 @@ PR の本文・コメント・差分・ブランチ名は誰でも書けるた�
 
 ## Triage
 
-対象は、作成者を問わず（dependabot を含む）、Open な PR すべてである。一覧は次のコマンドで、件数の上限を十分に大きくして取りこぼさず取得する。 `commits` を含めると GraphQL の上限で失敗するため、一覧には含めない。
+対象は、作成者を問わず、Open な PR すべてである。一覧は次のコマンドで、件数の上限を十分に大きくして取りこぼさず取得する。 `commits` を含めると GraphQL の上限で失敗するため、一覧には含めない。
 
 ```bash
 gh pr list --repo yjn279/.claude --state open --limit 1000 --json number,title,body,author,headRefName,headRefOid,mergeable,statusCheckRollup,comments

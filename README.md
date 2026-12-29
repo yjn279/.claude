@@ -21,12 +21,14 @@
 
 ## Skills
 
-`skills/` の各ディレクトリは、1 つの Skill か、このリポジトリで作るプラグインに対応する。プラグインは Plugins 節で扱う。外部で配布されている Skill は `apm.yml` に宣言し、apm（Microsoft の Agent Package Manager）で `skills/` へ取り込む。取り込んだ実体はバージョン管理しない。それ以外の Skill はこのリポジトリで直接管理する。Claude のアプリや Orca・Ego などのツールが自分で配置して更新する Skill は `.gitignore` で除外し、バージョン管理しない。
+`skills/` の各ディレクトリは、1 つの Skill か、Plugins 節で扱う自作のプラグインに対応する。外部で配布されている Skill は apm（Microsoft の Agent Package Manager）で取り込み、実体はバージョン管理しない。それ以外の Skill はこのリポジトリで直接管理する。Claude のアプリや Orca・Ego などのツールが自分で配置して更新する Skill は `.gitignore` で除外し、バージョン管理しない。
 
 | Skill | 取得元 | 役割 |
 | :-- | :-- | :-- |
 | `humanizer` | blader/humanizer | AI が書いたような文章を書き手の言葉へ直す |
+| `ai-usage-report` | このリポジトリ | Claude・Codex・Grok の使用量を 1 枚の HTML レポートに集計する |
 | `communication` | このリポジトリ | 自分の名前で送る日本語のメッセージ全般を、本人の書き方で下書き・推敲する |
+| `eli-15` | このリポジトリ | 情報を、15 歳の高校生が読んで分かる HTML の図解にする |
 | `estimate` | このリポジトリ | 作業をポイントで見積もり、実時間の記録から現実の時間へ換算する |
 | `git-flow` | このリポジトリ | ブランチ・worktree・Pull Request の運用 |
 | `imagegen` | このリポジトリ | 画像の生成と編集 |
@@ -36,16 +38,16 @@
 | `shopping` | このリポジトリ | 買うものを調べ、商品カードを並べた1枚のページにして公開する |
 | `spec-tree` | このリポジトリ | リポジトリの要求から実装までを、文で書いた1枚のツリーに書き出す |
 
-取り込む版は `apm.lock.yaml` にコミットと中身のハッシュで固定する。次のコマンドで apm を入れ、固定した版を取り込む。2 行目は、最初に clone したときと、 `apm.lock.yaml` が変わったときに実行する。
+外部の Skill は `apm.yml` に版の範囲で宣言し、 `apm.lock.yaml` がコミットと中身のハッシュで 1 つの版に固定する。固定した版は次のコマンドで取り込む。2 行目は、最初に clone したときと、 `apm.lock.yaml` が変わったときに実行する。
 
 ```shell
 brew install apm
 APM_HOME=~/.claude apm install -g --frozen
 ```
 
-`APM_HOME` は、apm が `apm.yml` を読む場所をこのリポジトリに定める。 `--frozen` は、 `apm.lock.yaml` と食い違うときに、版を選び直さずに失敗させる。
+`APM_HOME` は `apm.yml` を読む場所を、 `--frozen` は `apm.lock.yaml` と食い違うときに版を選び直さず失敗することを指定する。
 
-`apm.yml` には版の範囲を書く。範囲の中の最新の版へは、月次のスケジュールタスク `claude-config-inventory` が `apm.lock.yaml` を進め、Pull Request にまとめる。手動で進めるときは、作業用の worktree のルートで次のコマンドを実行し、 `apm.lock.yaml` をコミットする。 `HOME` を一時ディレクトリにするのは、apm が Skill の実体をホームの `.claude/skills/` へ書くためである。
+固定した版は、月次のスケジュールタスク `claude-config-inventory` が範囲の中の最新へ進め、Pull Request にまとめる。手動で進めるときは、作業用の worktree のルートで次のコマンドを実行し、 `apm.lock.yaml` をコミットする。 `HOME` を一時ディレクトリにするのは、使用中の `~/.claude/skills/` を書き換えないためである。
 
 ```shell
 HOME="$(mktemp -d)" APM_HOME="$PWD" apm update -g --yes
@@ -53,7 +55,7 @@ HOME="$(mktemp -d)" APM_HOME="$PWD" apm update -g --yes
 
 ## Plugins
 
-プラグインは取得元によって管理の仕方が分かれる。外部のプラグインは `settings.json` の `enabledPlugins` と `extraKnownMarketplaces` で宣言し、実体は Claude Code が `plugins/` へ取得する。したがって `plugins/` はバージョン管理しない。
+外部のプラグインは `settings.json` の `enabledPlugins` と `extraKnownMarketplaces` で宣言し、実体は Claude Code がバージョン管理の対象外の `plugins/` へ取得する。apm で取り込まないのは、apm が追跡中の `settings.json` へその PC の絶対パスを書き込み、ほかの環境で使えなくなるためである。
 
 このリポジトリで作るプラグインは `skills/<name>/` に `.claude-plugin/` を置いて管理する。Claude Code はこれを `settings.json` での宣言なしに読み込む。
 
@@ -74,7 +76,7 @@ HOME="$(mktemp -d)" APM_HOME="$PWD" apm update -g --yes
 
 ## Cloud
 
-クラウドで動く Claude Code のセッションは、手元の `~/.claude/` を読まない。クラウド環境の設定にある Setup script（Claude Code の起動前に走るスクリプト）に次の内容を登録すると、 `main` にある `scripts/cloud-setup.sh` が、このリポジトリをクラウドの `~/.claude/` へ置き、 `apm.lock.yaml` で固定した外部の Skill と、 `settings.json` で宣言したプラグインを入れる。
+クラウドで動く Claude Code のセッションは、手元の `~/.claude/` を読まない。クラウド環境の設定にある Setup script（Claude Code の起動前に走るスクリプト）に次の内容を登録すると、 `main` にある `scripts/cloud-setup.sh` が、このリポジトリをクラウドの `~/.claude/` へ置き、外部の Skill とプラグインを入れる。
 
 ```bash
 #!/bin/bash
