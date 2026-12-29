@@ -6,19 +6,11 @@
   "enabledPlugins": {
     "claude-md-management@claude-plugins-official": true,
     "feature-dev@claude-plugins-official": true,
-    "naruhodo@naruhodo": true,
     "security-guidance@claude-plugins-official": true,
     "trinity@yjn279": true,
     "yjn279@yjn279": true
   },
   "extraKnownMarketplaces": {
-    "naruhodo": {
-      "source": {
-        "source": "github",
-        "repo": "nobunosuke/naruhodo",
-        "ref": "v1.0.0"
-      }
-    },
     "yjn279": {
       "source": {
         "source": "github",

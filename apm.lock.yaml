@@ -27,6 +27,30 @@ dependencies:
   - path: LICENSE
     source: LICENSE
     hash: sha256:4ac4810254ab36d45419141aeb8e69bf50652cfafe5b2dab947d06d44e5cbf96
+- repo_url: nobunosuke/naruhodo
+  name: naruhodo
+  host: github.com
+  resolved_commit: 2c0cf37d721759c452acd0f34e7081be3242173d
+  resolved_ref: v1.0.0
+  version: 1.0.0
+  virtual_path: skills/naruhodo
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .claude/skills/naruhodo
+  - .claude/skills/naruhodo/LICENSE
+  - .claude/skills/naruhodo/SKILL.md
+  deployed_file_hashes:
+    .claude/skills/naruhodo/LICENSE: sha256:703806792629b122083aae64eabb50781c73cac676d27290f42ddd64337d0f7d
+    .claude/skills/naruhodo/SKILL.md: sha256:be444f048cf99b2ce3a2ea90502715650ebbd1d42daf2911bb79f0de34407324
+  content_hash: sha256:6b6538098635f26fde1117580967cfc0bd5b2d9cb7f191b2eb9e4cd901e75e20
+  constraint: '>=1.0.0'
+  resolved_tag: v1.0.0
+  resolved_at: '2026-12-29T18:16:29+00:00'
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:703806792629b122083aae64eabb50781c73cac676d27290f42ddd64337d0f7d
 deployments:
 - kind: project-relative
   target: claude
@@ -55,3 +79,30 @@ deployments:
   - blader/humanizer/skills/humanizer
   active_owner: blader/humanizer/skills/humanizer
   content_hash: sha256:c9eeeb780531b412312b4649be974920306daa8676568e1be7ba7fddf33cb5d5
+- kind: project-relative
+  target: claude
+  value: .claude/skills/naruhodo
+  runtime: null
+  scope: user
+  owners:
+  - nobunosuke/naruhodo/skills/naruhodo
+  active_owner: nobunosuke/naruhodo/skills/naruhodo
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/naruhodo/LICENSE
+  runtime: null
+  scope: user
+  owners:
+  - nobunosuke/naruhodo/skills/naruhodo
+  active_owner: nobunosuke/naruhodo/skills/naruhodo
+  content_hash: sha256:703806792629b122083aae64eabb50781c73cac676d27290f42ddd64337d0f7d
+- kind: project-relative
+  target: claude
+  value: .claude/skills/naruhodo/SKILL.md
+  runtime: null
+  scope: user
+  owners:
+  - nobunosuke/naruhodo/skills/naruhodo
+  active_owner: nobunosuke/naruhodo/skills/naruhodo
+  content_hash: sha256:be444f048cf99b2ce3a2ea90502715650ebbd1d42daf2911bb79f0de34407324

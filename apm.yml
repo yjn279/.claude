@@ -5,3 +5,4 @@ targets:
 dependencies:
   apm:
     - blader/humanizer/skills/humanizer#>=5.0.0
+    - nobunosuke/naruhodo/skills/naruhodo#>=1.0.0
