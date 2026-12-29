@@ -1,6 +1,6 @@
 ---
 name: trinity-weekly-triage
-description: Weekly triage of open yjn279/trinity issues that launches Trinity only for the work units the user selects
+description: Weekly triage of open yjn279/claude-plugins issues that launches Trinity only for the work units the user selects
 ---
 
 Trinity Triage を起動する定期実行です。

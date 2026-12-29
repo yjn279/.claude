@@ -1,6 +1,6 @@
 ---
 name: claude-pr-triage
-description: Weekly triage of open yjn279/.claude PRs that merges, revises, or closes only the PRs the user approves
+description: Weekly triage of open yjn279/.claude and yjn279/claude-plugins PRs that merges, revises, or closes only the PRs the user approves
 ---
 
 .claude Triage を起動する定期実行です。
