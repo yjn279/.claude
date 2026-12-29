@@ -25,7 +25,7 @@
 
 | Skill | 取得元 | 役割 |
 | :-- | :-- | :-- |
-| `humanizer` | blader/humanizer | AI が書いたような文章を書き手の言葉へ直す |
+| `humanizer` | blader/humanizer | AI が書いたような英語の文章を書き手の言葉へ直す |
 | `ai-usage-report` | このリポジトリ | Claude・Codex・Grok の使用量を 1 枚の HTML レポートに集計する |
 | `communication` | このリポジトリ | 自分の名前で送る日本語のメッセージ全般を、本人の書き方で下書き・推敲する |
 | `eli-15` | このリポジトリ | 情報を、15 歳の高校生が読んで分かる HTML の図解にする |
@@ -47,11 +47,7 @@ APM_HOME=~/.claude apm install -g --frozen
 
 `APM_HOME` は `apm.yml` を読む場所を、 `--frozen` は `apm.lock.yaml` と食い違うときに版を選び直さず失敗することを指定する。
 
-固定した版は、月次のスケジュールタスク `claude-config-inventory` が範囲の中の最新へ進め、Pull Request にまとめる。手動で進めるときは、作業用の worktree のルートで次のコマンドを実行し、 `apm.lock.yaml` をコミットする。 `HOME` を一時ディレクトリにするのは、使用中の `~/.claude/skills/` を書き換えないためである。
-
-```shell
-HOME="$(mktemp -d)" APM_HOME="$PWD" apm update -g --yes
-```
+固定した版は、月次のスケジュールタスク `claude-config-inventory` が範囲の中の最新へ進め、Pull Request にまとめる。手動で進めるときも、このタスクの手順に従う。外部の Skill を足すときは、 `apm.yml` に宣言を、 `.gitignore` に取り込み先の `skills/<name>/` を加え、同じ手順で `apm.lock.yaml` を更新する。
 
 ## Plugins
 
