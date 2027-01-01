@@ -41,7 +41,7 @@ async function login({ profile, url, username, password }) {
     stage = "ページを開けません";
     task = await createTaskSpace(`login ${hostname} ${Date.now()}`, { profileId: id });
     const page = task.page("p1");
-    await page.goto(url, { waitUntil: "domcontentloaded" });
+    await page.goto(url);
 
     // 見えている入力欄に data-aac の目印を付ける。目当ての欄がまだなければ false、候補が複数なら失敗する。
     const find = (needsPassword) => {
@@ -82,17 +82,28 @@ async function login({ profile, url, username, password }) {
       }
       return `css:[data-aac="${kind}"]`;
     };
+    // ブラウザの拡張機能が Enter を打ち消すことがあるため、欄のフォームに送信ボタンがあれば押す。
+    const submit = async (kind) => {
+      const hasButton = await page.evaluate((kind) => {
+        const { form } = document.querySelector(`[data-aac="${kind}"]`);
+        const button = [...(form?.elements ?? [])].find((el) => el.type === "submit" && el.checkVisibility());
+        button?.setAttribute("data-aac", `${kind}-submit`);
+        return !!button;
+      }, kind);
+      if (hasButton) await page.click(await field(`${kind}-submit`));
+      else await page.press(await field(kind), "Enter");
+    };
 
     stage = "入力欄が見つからないか、1 つに絞れません";
     const shown = await mark(false);
     if (shown.username) await page.fill(await field("username"), username);
     if (!shown.password) {
-      await page.press(await field("username"), "Enter");
+      await submit("username");
       await mark(true);
     }
     await page.fill(await field("password"), password);
     const before = await page.url();
-    await page.press(await field("password"), "Enter");
+    await submit("password");
 
     stage = "送信しましたが、10 秒たっても画面が変わりません";
     await page.waitForFunction(
@@ -100,7 +111,8 @@ async function login({ profile, url, username, password }) {
       before,
       { timeout: 10000 },
     );
-    await page.waitForLoadState("domcontentloaded");
+    stage = "送信して画面は変わりましたが、読み込みが終わりません";
+    await page.waitForLoadState();
     const after = new URL(await page.url());
     result = `OK ${after.host}${after.pathname}`;
   } catch {
