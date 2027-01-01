@@ -1,6 +1,6 @@
 # personal `~/.claude/` config
 
-このリポジトリは、そのまま `~/.claude/` の中身として動かす個人設定である。バージョン管理するのは設定・指示文・セットアップ用のスクリプトだけで、Claude Code が実行時に作るデータは `.gitignore` で除外する。自作の Skill とフックは [yjn279/claude-plugins](https://github.com/yjn279/claude-plugins) で管理し、プラグインとして読み込む。
+このリポジトリは、そのまま `~/.claude/` の中身として動かす個人設定である。バージョン管理するのは設定・指示文・スクリプトだけで、Claude Code が実行時に作るデータは `.gitignore` で除外する。自作の Skill とフックは [yjn279/claude-plugins](https://github.com/yjn279/claude-plugins) で管理し、プラグインとして読み込む。
 
 ## Structure
 
@@ -10,6 +10,7 @@
 .
 ├── scheduled-tasks/            # Claude のアプリのスケジュールタスクの指示文。タスクごとに `<name>/SKILL.md` を置く
 ├── scripts/
+│   ├── aac-login.mjs           # Bitwarden の認証情報で、ログイン画面にサインインするスクリプト
 │   └── cloud-setup.sh          # 手元の `~/.claude/` をクラウドのセッションで再現するスクリプト
 ├── apm.lock.yaml               # 外部から取り込む Skill の、固定した版と中身のハッシュ
 ├── apm.yml                     # 外部から取り込む Skill と、その版の範囲の宣言
@@ -45,6 +46,24 @@ APM_HOME=~/.claude apm install -g --frozen
 `APM_HOME` は `apm.yml` を読む場所を、 `--frozen` は `apm.lock.yaml` と食い違うときに版を選び直さず失敗することを指定する。
 
 固定した版は、月次のスケジュールタスク `claude-config-inventory` が範囲の中の最新へ進め、Pull Request にまとめる。手動で進めるときも、このタスクの手順に従う。外部の Skill を足すときは、 `apm.yml` に宣言を加え、同じ手順で `apm.lock.yaml` を更新する。
+
+## Login
+
+AI が `scripts/aac-login.mjs` でサービスにサインインするには、次のものが必要である。
+
+- Bitwarden CLI（`brew install bitwarden-cli`）
+- Agent Access の `aac` （[Releases](https://github.com/bitwarden/agent-access/releases) から入れる。 `v0.11.0` で確認）
+- Ego Lite
+
+Bitwarden への登録は 1 つのホストに 1 件とし、URI のホストをログイン画面のホストと同じにする（例: `https://www.instagram.com`）。
+
+ユーザーは次を行う。
+
+1. `bw login` のあと `aac listen` を起動したままにし、 `/unlock` でロックを解除する。
+2. AI の側とは、最初に 1 回 `aac connect` でつなぐ。
+3. アカウントごとに、 `aac listen` の画面で承認する。 `a` を押すと、画面で選んだ時間が過ぎるか `aac listen` を終えるまで、同じアカウントは自動で承認される。
+
+自動で承認される間は、同じ Mac のほかのプログラムも、つないだ接続を使ってそのアカウントの認証情報を取り出せる。失っても困らない検証用のアカウントだけを登録する。
 
 ## Cloud
 
