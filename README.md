@@ -55,7 +55,7 @@ AI が `scripts/aac-login.mjs` でサービスにサインインするには、�
 - Agent Access の `aac` （[Releases](https://github.com/bitwarden/agent-access/releases) から入れる。 `v0.11.0` で確認）
 - Ego Lite
 
-Bitwarden への登録は 1 つのホストに 1 件とし、URI のホストをログイン画面のホストと同じにする（例: `https://www.instagram.com`）。
+Bitwarden への登録は 1 つのホストに 1 件とし、URI はログイン画面の URL の、先頭の `https://` からホストまで（ポート番号があればそれも）と同じにする（例: `https://www.instagram.com`）。
 
 ユーザーは次を行う。
 

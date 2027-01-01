@@ -23,7 +23,7 @@ try {
 }
 if (target.protocol !== "https:" && !["127.0.0.1", "localhost"].includes(target.hostname))
   fail("https ではない URL には入力しません");
-if (target.hostname !== saved.hostname) fail("引数の URL と AAC_URI のホストが違います");
+if (target.origin !== saved.origin) fail("引数の URL と AAC_URI のオリジン（スキーム・ホスト・ポート）が違います");
 
 // ego-browser の中で動く。値を含み得る例外は出力せず、どの段階で失敗したかだけを出す。
 async function login({ url, origin, username, password, space }) {
@@ -112,12 +112,9 @@ async function login({ url, origin, username, password, space }) {
   } catch {
     say(`失敗: ${stage}`);
   } finally {
-    // 画面に残った値を、後からの読み取りに備えて消す。
+    // 画面に残った値を、後からの読み取りに備えて消す。値はページに渡さない。
     await page
-      ?.evaluate(
-        (values) => document.querySelectorAll("input").forEach((el) => values.includes(el.value) && (el.value = "")),
-        [username, password],
-      )
+      ?.evaluate(() => document.querySelectorAll('[data-aac], input[type="password"]').forEach((el) => (el.value = "")))
       .catch(() => say("失敗: 入力欄の値を消せませんでした"));
   }
 }
