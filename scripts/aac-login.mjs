@@ -12,8 +12,9 @@ const target = URL.parse(url);
 if (target?.protocol !== "https:" && !["127.0.0.1", "localhost"].includes(target?.hostname))
   fail("https の URL を指定してください");
 
-// aac の出力は認証情報を含み得る。読めないときは中身を表示しない。
-const aac = spawnSync("aac", ["connect", "--domain", `${profile} ${target.hostname}`, "--output", "json"], {
+// aac の出力は認証情報を含み得る。読めないときは中身を表示しない。承認は 60 秒まで待つ。
+const query = `${profile} ${target.hostname}`;
+const aac = spawnSync("aac", ["connect", "--domain", query, "--output", "json", "--timeout", "60"], {
   encoding: "utf8",
   stdio: ["ignore", "pipe", "inherit"],
 });
@@ -22,7 +23,10 @@ try {
   reply = JSON.parse(aac.stdout);
 } catch {}
 if (!reply?.success)
-  fail(`認証情報を取得できません（${reply?.error?.code ?? "aac の出力なし"}）: ${reply?.error?.message ?? aac.error?.message ?? ""}`);
+  fail(
+    `「${query}」の認証情報を取得できません。Bitwarden に合う登録が 1 件だけあるか、aac listen の画面で承認されたかを確かめてください` +
+      `（${reply?.error?.message ?? aac.error?.message ?? "aac の出力なし"}）`,
+  );
 const { username, password, uri } = reply.credential;
 if (!username || !password || URL.parse(uri)?.origin !== target.origin)
   fail(`Bitwarden の登録にユーザー名とパスワードを入れ、URI を ${target.origin} にしてください`);
@@ -37,33 +41,38 @@ async function login({ profile, url, username, password }) {
     stage = "ページを開けません";
     task = await createTaskSpace(`login ${hostname} ${Date.now()}`, { profileId: id });
     const page = task.page("p1");
-    await page.goto(url);
+    await page.goto(url, { waitUntil: "domcontentloaded" });
 
-    // 見えている入力欄に data-aac の目印を付ける。候補が複数なら失敗する。
-    const mark = () =>
-      page.evaluate(() => {
-        const shown = [...document.querySelectorAll("input:not(:disabled, [readonly])")].filter((el) =>
-          el.checkVisibility({ visibilityProperty: true, opacityProperty: true }),
-        );
-        const only = (list) => {
-          if (list.length > 1) throw new Error();
-          return list[0];
-        };
-        const password = only(shown.filter((el) => el.type === "password"));
-        const texts = shown.filter(
-          (el) => ["text", "email", "tel"].includes(el.type) && (!password?.form || el.form === password.form),
-        );
-        const user = only(
-          [
-            texts.filter((el) => el.autocomplete.includes("username")),
-            texts.filter((el) => el.type === "email" || el.autocomplete.includes("email")),
-            texts,
-          ].find((list) => list.length) ?? [],
-        );
-        user?.setAttribute("data-aac", "username");
-        password?.setAttribute("data-aac", "password");
-        return { username: !!user, password: !!password };
-      });
+    // 見えている入力欄に data-aac の目印を付ける。目当ての欄がまだなければ false、候補が複数なら失敗する。
+    const find = (needsPassword) => {
+      const shown = [...document.querySelectorAll("input:not(:disabled, [readonly])")].filter((el) =>
+        el.checkVisibility({ visibilityProperty: true, opacityProperty: true }),
+      );
+      const only = (list) => {
+        if (list.length > 1) throw new Error();
+        return list[0];
+      };
+      const password = only(shown.filter((el) => el.type === "password"));
+      const texts = shown.filter(
+        (el) => ["text", "email", "tel"].includes(el.type) && (!password?.form || el.form === password.form),
+      );
+      // パスワード欄がない画面では、検索欄などを避けるため、ユーザー名の欄と分かるものだけを選ぶ。
+      const user = only(
+        [
+          texts.filter((el) => el.autocomplete.includes("username")),
+          texts.filter((el) => el.type === "email" || el.autocomplete.includes("email")),
+          password ? texts : [],
+        ].find((list) => list.length) ?? [],
+      );
+      if (!password && (needsPassword || !user)) return false;
+      user?.setAttribute("data-aac", "username");
+      password?.setAttribute("data-aac", "password");
+      return { username: !!user, password: !!password };
+    };
+    const mark = async (needsPassword) => {
+      await page.waitForFunction(find, needsPassword, { timeout: 15000 });
+      return page.evaluate(find, needsPassword);
+    };
 
     // 入力と送信の欄は、開いているページのオリジンを確かめてから指す。
     const field = async (kind) => {
@@ -75,13 +84,11 @@ async function login({ profile, url, username, password }) {
     };
 
     stage = "入力欄が見つからないか、1 つに絞れません";
-    await page.waitForSelector('css:input:not([type="hidden"])', { state: "visible", timeout: 15000 });
-    const shown = await mark();
+    const shown = await mark(false);
     if (shown.username) await page.fill(await field("username"), username);
     if (!shown.password) {
       await page.press(await field("username"), "Enter");
-      await page.waitForSelector('css:input[type="password"]', { state: "visible", timeout: 15000 });
-      await mark();
+      await mark(true);
     }
     await page.fill(await field("password"), password);
     const before = await page.url();
@@ -93,7 +100,7 @@ async function login({ profile, url, username, password }) {
       before,
       { timeout: 10000 },
     );
-    await page.waitForLoadState();
+    await page.waitForLoadState("domcontentloaded");
     const after = new URL(await page.url());
     result = `OK ${after.host}${after.pathname}`;
   } catch {
@@ -110,4 +117,4 @@ const run = spawnSync("ego-browser", ["nodejs"], {
 });
 const [, status, detail] = run.stdout?.match(/^AAC:(OK|NG) (.*)$/m) ?? [];
 if (status !== "OK") fail(detail ?? `ego-browser の実行に失敗しました（終了コード ${run.status}）`);
-console.log(`送信後の URL: ${detail}`);
+console.log(`送信して画面が変わりました。サインインできたかは未確認です。送信後の URL: ${detail}`);

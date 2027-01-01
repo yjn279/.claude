@@ -51,7 +51,7 @@ APM_HOME=~/.claude apm install -g --frozen
 
 AI は `scripts/aac-login.mjs` で、Bitwarden に登録したアカウントにサインインする。必要なものは、[Bitwarden CLI](https://bitwarden.com/help/cli/) と、Agent Access の [`aac`](https://github.com/bitwarden/agent-access/releases) である。
 
-準備として、`aac listen` を起動してロックを解除し、最初に 1 回 `aac connect` でつなぐ。アカウントごとに最初の 1 回、`aac listen` の画面で承認する。
+準備として、`aac listen` を起動してロックを解除し、最初に 1 回 `aac connect` でつなぐ。AI がサインインするときは、`aac listen` の画面で承認する。承認は要求のたびに求められるが、`a` を選ぶと、選んだ時間が過ぎるか `aac listen` を終えるまで、同じアカウントは自動で承認される。
 
 Bitwarden には、名前に Ego Lite のプロファイル名を含め、URI をログイン画面と同じサイトにして登録する（例: 名前 `ありす Instagram`、URI `https://www.instagram.com`）。
 
