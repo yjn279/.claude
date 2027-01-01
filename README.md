@@ -49,21 +49,13 @@ APM_HOME=~/.claude apm install -g --frozen
 
 ## Login
 
-AI が `scripts/aac-login.mjs` でサービスにサインインするには、次のものが必要である。
+AI は `scripts/aac-login.mjs` で、Bitwarden に登録したアカウントにサインインする。必要なものは、[Bitwarden CLI](https://bitwarden.com/help/cli/) と、Agent Access の [`aac`](https://github.com/bitwarden/agent-access/releases) である。
 
-- Bitwarden CLI（`brew install bitwarden-cli`）
-- Agent Access の `aac` （[Releases](https://github.com/bitwarden/agent-access/releases) から入れる。 `v0.11.0` で確認）
-- Ego Lite
+準備として、`aac listen` を起動してロックを解除し、最初に 1 回 `aac connect` でつなぐ。アカウントごとに最初の 1 回、`aac listen` の画面で承認する。
 
-Bitwarden への登録は 1 つのホストに 1 件とし、URI はログイン画面の URL の、先頭の `https://` からホストまで（ポート番号があればそれも）と同じにする（例: `https://www.instagram.com`）。
+Bitwarden には、名前に Ego Lite のプロファイル名を含め、URI をログイン画面と同じサイトにして登録する（例: 名前 `ありす Instagram`、URI `https://www.instagram.com`）。
 
-ユーザーは次を行う。
-
-1. `bw login` のあと `aac listen` を起動したままにし、 `/unlock` でロックを解除する。
-2. AI の側とは、最初に 1 回 `aac connect` でつなぐ。
-3. アカウントごとに、 `aac listen` の画面で承認する。 `a` を押すと、画面で選んだ時間が過ぎるか `aac listen` を終えるまで、同じアカウントは自動で承認される。
-
-自動で承認される間は、同じ Mac のほかのプログラムも、つないだ接続を使ってそのアカウントの認証情報を取り出せる。失っても困らない検証用のアカウントだけを登録する。
+承認が有効な間は、同じ Mac のほかのプログラムもその認証情報を取り出せる。
 
 ## Cloud
 
